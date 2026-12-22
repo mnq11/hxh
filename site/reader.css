@@ -1,0 +1,31 @@
+/* قارئ الفصول */
+.reader{max-width:100%;margin:0 auto}
+.rd-bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;background:var(--card);border:2px solid var(--edge);border-radius:var(--r);margin-bottom:10px}
+.rd-gap{flex:1}
+.rd-btn{font:600 14px var(--f-ui);padding:7px 12px;border:2px solid var(--edge);border-radius:var(--r);background:var(--bg,transparent);color:var(--txt);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.rd-btn:hover,.rd-btn:focus-visible{text-decoration:none;background:var(--accent-soft)}
+.rd-btn[aria-pressed=true]{background:var(--accent-soft)}
+.rd-btn.big{padding:12px 22px;font-size:17px}
+.rd-ctr{font:600 14px var(--f-ui);padding:0 6px}
+.rd-panel{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:12px 14px;background:var(--card);border:2px solid var(--edge);border-radius:var(--r);margin-bottom:10px}
+.rd-panel[hidden]{display:none}
+.rd-panel label{display:flex;gap:8px;align-items:center;font-size:14px}
+.rd-help{flex-basis:100%;margin:0;color:var(--muted);font-size:13px}
+.rd-pages{display:flex;flex-direction:column;align-items:center;gap:0;background:#000;filter:brightness(var(--rd-b,100%));border-radius:var(--r)}
+.rd-pg{margin:0;position:relative;display:flex;justify-content:center;width:100%;min-height:120px}
+.rd-pg img{display:block;max-width:100%;height:auto;background:#111}
+.reader[data-fit=width] .rd-pg img{width:min(100%,900px)}
+.reader[data-fit=height] .rd-pg img{max-height:calc(100vh - 90px);width:auto}
+.reader[data-fit=orig] .rd-pg img{max-width:none;width:auto}
+.reader[data-fit=orig] .rd-pages{overflow-x:auto;align-items:flex-start}
+.reader[data-mode=page] .rd-pg{display:none}
+.reader[data-mode=page] .rd-pg.cur{display:flex}
+.reader[data-mode=page] .rd-pages{cursor:pointer}
+.rd-retry{position:absolute;inset-inline:0;top:40%;margin:auto;width:max-content;padding:10px 16px;border-radius:var(--r);border:2px solid var(--edge);background:var(--card);color:var(--txt);cursor:pointer}
+.rd-end{text-align:center;padding:28px 10px}
+.rd-empty{max-width:640px;margin:40px auto;padding:22px;border:2px dashed var(--edge);border-radius:var(--r-lg);background:var(--card)}
+.rd-empty pre{background:var(--bg,#0003);padding:10px;border-radius:var(--r);overflow:auto}
+.rd-go{margin-inline-end:8px}
+.reader:fullscreen{background:var(--bg);overflow:auto;padding:10px}
+@media(max-width:600px){.rd-bar .rd-btn{padding:6px 9px;font-size:13px}}
+@media print{.reader{display:none}}

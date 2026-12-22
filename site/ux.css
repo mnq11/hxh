@@ -1,0 +1,122 @@
+/* ux.css — طبقة تجربة المستخدم: مفضلة، درع الحرق، اختصارات، إشعارات.
+   كل الألوان من رموز style.css (لا ألوان ثابتة للنصوص أو الخلفيات). */
+
+/* ───────── أزرار عامة ───────── */
+.ux-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 16px;font:600 14.5px var(--f-ui);line-height:1.4;
+  border:2px solid var(--edge);border-radius:var(--r);background:var(--card);color:var(--txt);cursor:pointer;text-align:center;
+  transition:transform .12s var(--ease),box-shadow .12s var(--ease),background .15s,border-color .15s}
+.ux-btn:hover{text-decoration:none;transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--edge)}
+.ux-btn:active{transform:none;box-shadow:none}
+.ux-btn svg.i{width:1.2em;height:1.2em}
+.ux-btn[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.ux-btn[aria-pressed=true] svg.i{fill:currentColor}
+.ux-btn.primary{background:var(--gold);color:var(--accent-ink)}
+.ux-btn.danger{background:var(--tra);color:var(--on-nen)}
+.ux-btn[disabled]{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.ux-link{background:none;border:0;padding:4px 0;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.ux-acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+
+/* ───────── زر الدرع في الترويسة ───────── */
+#shieldbtn{position:relative}
+#shieldbtn.on{color:var(--accent)}
+#shieldbtn.on::after{content:"";position:absolute;top:5px;inset-inline-end:5px;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg)}
+@media(pointer:coarse){.tools .tool{min-width:44px;min-height:44px;justify-content:center}}
+@media(max-width:560px){.brand{margin-inline-end:2px;gap:8px}.brand b{font-size:21px}.bar{gap:2px}.tools{gap:2px}}
+
+/* ───────── حوارات ───────── */
+.ux-ov{position:fixed;inset:0;z-index:95;background:rgba(8,6,14,.66);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px}
+.ux-dlg{width:min(580px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;background:var(--card);color:var(--txt);border:2px solid var(--edge);border-radius:var(--r-lg);box-shadow:var(--hard);animation:enter .16s var(--ease)}
+.ux-dlg:focus{outline:none}
+.ux-dh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 18px;border-bottom:1.5px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}
+.ux-dh h2{margin:0;font-size:25px;display:block;line-height:1.4}
+.ux-dh h2::after{display:none}
+.ux-close{width:44px;height:44px;display:grid;place-items:center;flex:none;background:none;border:0;border-radius:var(--r);color:var(--muted);cursor:pointer}
+.ux-close:hover{background:var(--card2);color:var(--txt)}
+.ux-db{padding:14px 18px 20px}
+.ux-db p{margin:0 0 12px;line-height:1.9}
+.ux-df{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start;margin-top:16px}
+.ux-fine{font-size:13.5px;color:var(--muted)}
+
+/* خيارات الأرك */
+.ux-opts{border:0;margin:0;padding:0;min-width:0}
+.ux-opts legend{font-weight:700;margin-bottom:8px;padding:0}
+.ux-opt{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 12px;margin-bottom:8px;border:2px solid var(--line);border-radius:var(--r);background:var(--bg2);cursor:pointer}
+.ux-opt:hover{border-color:var(--edge)}
+.ux-opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.ux-opt:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.ux-opt input{width:20px;height:20px;margin:0;accent-color:var(--accent);flex:none}
+.ux-opt .n{font:400 22px/1 var(--f-display);color:var(--accent);min-width:1.2em;text-align:center}
+.ux-opt b{font-weight:600}
+.ux-opt small{display:block;color:var(--muted);font-size:12.5px;line-height:1.5}
+
+/* اختصارات */
+.ux-kb{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:8px 18px;align-items:center;margin:0 0 6px}
+.ux-kb dt{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.ux-kb dd{margin:0;line-height:1.6}
+.ux-kb kbd{direction:ltr;unicode-bidi:isolate;font-size:12.5px;padding:4px 8px;color:var(--txt)}
+.ux-kb-h{font:400 20px var(--f-display);color:var(--accent);margin:16px 0 8px}
+.ux-then{color:var(--muted);font-size:12.5px}
+.ux-toggle{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;cursor:pointer}
+.ux-toggle input{width:20px;height:20px;accent-color:var(--accent)}
+
+/* ───────── إشعارات ───────── */
+.ux-toasts{position:fixed;inset-inline:0;bottom:18px;z-index:96;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 12px;pointer-events:none}
+.ux-toast{pointer-events:auto;display:flex;align-items:center;gap:14px;max-width:min(520px,100%);padding:10px 16px;font-size:15px;line-height:1.6;
+  background:var(--card);color:var(--txt);border:2px solid var(--edge);border-radius:var(--r);box-shadow:var(--hard);animation:ux-in .2s var(--ease)}
+.ux-toast .ux-link{white-space:nowrap;min-height:32px}
+@keyframes ux-in{from{opacity:0;transform:translateY(10px)}}
+/* على الجوال يوجد شريط تنقل سفلي (#bnav) فنرفع الإشعارات وشريط الاتصال فوقه */
+@media(max-width:720px){.ux-toasts{bottom:calc(76px + env(safe-area-inset-bottom))}.ux-offline{bottom:calc(58px + env(safe-area-inset-bottom))}body.ux-off .ux-toasts{bottom:calc(122px + env(safe-area-inset-bottom))}}
+body.ux-off .ux-toasts{bottom:64px}
+.ux-offline{position:fixed;inset-inline:0;bottom:0;z-index:97;background:var(--card2);color:var(--txt);border-top:2px solid var(--edge);text-align:center;padding:9px 14px;font-size:14px;line-height:1.6}
+.ux-offline[hidden]{display:none}
+
+/* ───────── درع الحرق ───────── */
+.ux-veil{position:relative;margin:6px 0 4px;border-radius:var(--r-lg)}
+.ux-veil-body{filter:blur(9px) saturate(.6);opacity:.6;max-height:230px;overflow:hidden;user-select:none;-webkit-user-select:none;pointer-events:none}
+.ux-veil-in{position:relative;max-height:260px;overflow:hidden}
+.ux-veil-in>:not(.ux-veil-cover){filter:blur(9px) saturate(.6);opacity:.6;user-select:none;-webkit-user-select:none;pointer-events:none}
+.ux-veil-cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;text-align:center}
+.ux-veil-cover .ux-btn{max-width:100%;white-space:normal}
+.ux-veil-cover small{background:var(--card);color:var(--muted);border:1px solid var(--line);padding:1px 12px;border-radius:999px;font-size:12.5px;line-height:1.7}
+.ux-veiled .stamp,.ux-veiled .tag.dead,.ux-veiled .tag.alive{filter:blur(6px);user-select:none}
+.tag.ux-spoil{background:var(--gold);color:var(--accent-ink);border:1px solid var(--edge);font-weight:700}
+
+/* ───────── تابع القراءة (الرئيسية) ───────── */
+.ux-resume{margin:22px 0 0;border:2px solid var(--edge);border-radius:var(--r-lg);background:var(--card);padding:14px 18px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 20px;align-items:center}
+.ux-resume h2{margin:0;font-size:24px;display:block;line-height:1.3}
+.ux-resume h2::after{display:none}
+.ux-resume .sub{font-size:13px;color:var(--muted);display:block;font-family:var(--f-ui)}
+.ux-rs-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.ux-rs-item{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg2);color:var(--txt);max-width:100%}
+.ux-rs-item:hover{border-color:var(--accent);text-decoration:none}
+.ux-rs-item b{font-weight:600;line-height:1.5;padding:2px 0}
+.ux-rs-item small{color:var(--muted);font-size:12px;white-space:nowrap}
+@media(max-width:860px){.ux-resume{grid-template-columns:1fr}}
+
+/* ───────── صفحة المفضلة ───────── */
+.ux-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px}
+.ux-bar .grow{flex:1}
+.ux-hero{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:16px;align-items:center;border:2px solid var(--edge);border-radius:var(--r-lg);background:var(--card);padding:14px 18px;box-shadow:var(--hard)}
+.ux-hero .avatar{aspect-ratio:1;font-size:46px}
+.ux-hero h3{margin:0;color:var(--txt);font-size:20px}
+.ux-hero p{margin:2px 0 0;color:var(--muted);font-size:14px}
+@media(max-width:560px){.ux-hero{grid-template-columns:72px minmax(0,1fr)}.ux-hero .ux-btn{grid-column:1/-1}}
+.ux-fc{position:relative;display:flex;flex-direction:column}
+.ux-fc>a.card{flex:1}
+.ux-x{position:absolute;top:14px;inset-inline-end:14px;z-index:3;width:36px;height:36px;display:grid;place-items:center;padding:0;border:2px solid var(--edge);border-radius:var(--r);background:var(--card);color:var(--txt);cursor:pointer}
+.ux-x:hover{background:var(--tra);color:var(--on-nen)}
+.ux-x svg.i{width:1.1em;height:1.1em}
+@media(pointer:coarse){.ux-x{width:44px;height:44px}.ux-btn,.ux-link{min-height:44px}}
+.ux-when{font-size:12.5px;color:var(--muted)}
+.ux-empty{border:2px dashed var(--edge);border-radius:var(--r-lg);padding:26px 22px;background:var(--card);text-align:center}
+.ux-empty h3{margin:0 0 6px;color:var(--txt);font:400 24px var(--f-display)}
+.ux-empty p{margin:0 auto 12px;max-width:52ch;color:var(--muted);line-height:1.9}
+.ux-empty .chips{justify-content:center;margin-top:10px}
+.ux-find{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+.ux-find input{min-width:min(100%,260px)}
+.ux-kbhint{margin:6px 0 0;font-size:13.5px}
+
+/* ───────── طباعة ───────── */
+@media print{.ux-acts,.ux-toasts,.ux-offline,.ux-ov,#shieldbtn,.ux-resume,.ux-kbhint{display:none!important}}
+@media(forced-colors:active){.ux-veil-body{filter:none;opacity:.2}.ux-btn,.ux-toast,.ux-dlg{border:2px solid CanvasText}}
