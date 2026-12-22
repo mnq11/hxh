@@ -1,0 +1,33 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: JS syntax
+        run: for f in site/*.js; do node --check "$f"; done
+      - name: Python syntax
+        run: python -m compileall -q scripts content serve_root.py
+      - name: JSON validity
+        run: |
+          python - <<'PY'
+          import glob, json, sys
+          bad = []
+          for f in glob.glob('site/data/*.json') + glob.glob('data/*.json') + glob.glob('deliver/*.json') + glob.glob('content/ANIME/*.json'):
+              try:
+                  json.load(open(f, encoding='utf-8'))
+              except Exception as e:
+                  bad.append((f, str(e)))
+          print('checked JSON files; bad:', bad)
+          sys.exit(1 if bad else 0)
+          PY
