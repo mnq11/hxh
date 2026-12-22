@@ -1,0 +1,2 @@
+# Needed only when rebuilding the scraped wiki database and exports.
+mwparserfromhell>=0.6.6,<0.8

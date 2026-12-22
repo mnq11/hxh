@@ -1,0 +1,51 @@
+# Python / Node
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+.env
+.env.*
+*.log
+
+# مجلدات العمل المحلية
+work/
+_to_delete/
+_backup_before_ark/
+hxh-reference/
+.DS_Store
+Thumbs.db
+
+# بيانات خام ثقيلة (تُعاد بـ scripts/crawl.py)
+data/pages.jsonl
+
+# وسائط وملفات محمية بحقوق النشر (لا تُرفع)
+assets/images/o/
+assets/manga/
+*.mp4
+*.mkv
+*.avi
+*.webm
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.cbz
+*.cbr
+*.zip
+*.7z
+*.rar
+*.onnx
+*.npz
+*.pkl
+
+# content/ANIME: نرفع الميتاداتا الخفيفة فقط
+content/ANIME/*
+!content/ANIME/speakers.json
+!content/ANIME/chapter_map.json
+!content/ANIME/manifest.json
+!content/ANIME/glossary.json
+!content/ANIME/glossary_names.json
+!content/ANIME/glossary.fixes.json
+!content/ANIME/glossary.md
+!content/ANIME/unconfirmed_characters_reviewed.csv
