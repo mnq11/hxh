@@ -1,0 +1,105 @@
+{
+ "names": {
+  "كوروتا": {
+   "id": "Kurta Clan"
+  },
+  "النين": {
+   "id": "Nen"
+  },
+  "جاجانكن": {
+   "id": null,
+   "kind": "thing"
+  },
+  "سيد البحيره": {
+   "id": null,
+   "kind": "thing"
+  },
+  "يوريو": {
+   "id": "Leorio Paradinight"
+  },
+  "كيميرا": {
+   "id": null,
+   "kind": "thing"
+  },
+  "الكيميرا": {
+   "id": null,
+   "kind": "thing"
+  },
+  "جورتو": {
+   "id": null,
+   "kind": "thing"
+  },
+  "زولديك": {
+   "id": null,
+   "kind": "thing"
+  },
+  "نوسترادو": {
+   "id": null,
+   "kind": "thing"
+  },
+  "كورو": {
+   "id": null,
+   "kind": "thing"
+  },
+  "بانجي": {
+   "id": null,
+   "kind": "thing"
+  },
+  "جوريتو": {
+   "id": null,
+   "kind": "thing"
+  },
+  "الشبح": {
+   "id": "Phantom Troupe"
+  },
+  "دون": {
+   "id": null,
+   "kind": "thing"
+  },
+  "بيسكي": {
+   "id": "Biscuit Krueger"
+  },
+  "شيدل": {
+   "id": "Cheadle Yorkshire"
+  },
+  "اماني": {
+   "id": null,
+   "kind": "thing"
+  },
+  "غوريتو": {
+   "id": "Republic of East Gorteau"
+  },
+  "ن.خ": {
+   "id": "NGL"
+  },
+  "ميتين": {
+   "id": "Mitene Union"
+  },
+  "الجونجي": {
+   "id": "Gungi"
+  },
+  "جونجي": {
+   "id": "Gungi"
+  },
+  "الاين": {
+   "id": null,
+   "kind": "thing"
+  },
+  "الحصن": {
+   "id": null,
+   "kind": "thing"
+  },
+  "الرخ": {
+   "id": null,
+   "kind": "thing"
+  },
+  "كوكريكو": {
+   "id": null,
+   "kind": "thing"
+  },
+  "شيخ الصيادين": {
+   "id": null,
+   "kind": "thing"
+  }
+ }
+}

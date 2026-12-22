@@ -1,0 +1,1469 @@
+{
+ "schemaVersion": 1,
+ "names": [
+  {
+   "sub": "جون",
+   "n": 502,
+   "id": "Gon Freecss",
+   "site": "غون",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Gon Freecss",
+    "Agon"
+   ]
+  },
+  {
+   "sub": "كيلوا",
+   "n": 374,
+   "id": "Killua Zoldyck",
+   "site": "كيلوا",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Killua Zoldyck",
+    "Killua's yo-yos"
+   ]
+  },
+  {
+   "sub": "هيسوكا",
+   "n": 132,
+   "id": "Hisoka Morow",
+   "site": "هيسوكا",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Hisoka Morow",
+    "Hisoka's Past"
+   ]
+  },
+  {
+   "sub": "بيتو",
+   "n": 120,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "كورابيكا",
+   "n": 105,
+   "id": "Kurapika",
+   "site": "كورابيكا",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Kurapika",
+    "Kurapika's Father",
+    "Kurapika's Mother",
+    "Kurapika's Memories: Part One"
+   ]
+  },
+  {
+   "sub": "جين",
+   "n": 100,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "يوريو",
+   "n": 93,
+   "id": "Leorio Paradinight",
+   "site": "ليوريو",
+   "method": "manual",
+   "score": 1.0,
+   "ids": [
+    "Leorio Paradinight"
+   ]
+  },
+  {
+   "sub": "نوكل",
+   "n": 71,
+   "id": "Knuckle Bine",
+   "site": "نكل",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Knuckle Bine",
+    "Transport Ticket (G.I card)"
+   ]
+  },
+  {
+   "sub": "يوبي",
+   "n": 71,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "كايتو",
+   "n": 69,
+   "id": "Kite",
+   "site": "كايت",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Kite",
+    "Kite's Amateur Hunters"
+   ]
+  },
+  {
+   "sub": "بوف",
+   "n": 58,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "شوت",
+   "n": 49,
+   "id": "Shoot McMahon",
+   "site": "شوت",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Shoot McMahon"
+   ]
+  },
+  {
+   "sub": "بالم",
+   "n": 45,
+   "id": "Palm Siberia",
+   "site": "بالم",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Palm Siberia"
+   ]
+  },
+  {
+   "sub": "الوكا",
+   "n": 45,
+   "id": "Alluka Zoldyck",
+   "site": "ألّوكا",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Alluka Zoldyck"
+   ]
+  },
+  {
+   "sub": "مورل",
+   "n": 41,
+   "id": "Morel Mackernasey",
+   "site": "مورل",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Morel Mackernasey"
+   ]
+  },
+  {
+   "sub": "الكيميرا",
+   "n": 37,
+   "id": null,
+   "site": null,
+   "method": "ignored",
+   "score": 0,
+   "ids": [],
+   "kind": "thing"
+  },
+  {
+   "sub": "اوفو",
+   "n": 36,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "نيترو",
+   "n": 29,
+   "id": "Isaac Netero",
+   "site": "نيتيرو",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Isaac Netero",
+    "Beyond Netero"
+   ]
+  },
+  {
+   "sub": "ايرومي",
+   "n": 24,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "باكوندا",
+   "n": 24,
+   "id": "Pakunoda",
+   "site": "باكونودا",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Pakunoda"
+   ]
+  },
+  {
+   "sub": "جايرو",
+   "n": 24,
+   "id": "Gyro",
+   "site": "غيرو",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Gyro",
+    "Gyro's Father"
+   ]
+  },
+  {
+   "sub": "ايكالجو",
+   "n": 23,
+   "id": "Ikalgo",
+   "site": "إيكالغو",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Ikalgo"
+   ]
+  },
+  {
+   "sub": "نوف",
+   "n": 22,
+   "id": "Knov",
+   "site": "نوف",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Knov"
+   ]
+  },
+  {
+   "sub": "زوشي",
+   "n": 21,
+   "id": "Zushi",
+   "site": "زوشي",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Zushi"
+   ]
+  },
+  {
+   "sub": "جينثرو",
+   "n": 21,
+   "id": "Genthru",
+   "site": "جينثرو",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Genthru"
+   ]
+  },
+  {
+   "sub": "ميلرون",
+   "n": 21,
+   "id": "Meleoron",
+   "site": "ميليورون",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Meleoron"
+   ]
+  },
+  {
+   "sub": "باريستون",
+   "n": 19,
+   "id": "Pariston Hill",
+   "site": "باريستون",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Pariston Hill"
+   ]
+  },
+  {
+   "sub": "كاسترو",
+   "n": 18,
+   "id": "Kastro",
+   "site": "كاستر",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Kastro",
+    "Castor Line"
+   ]
+  },
+  {
+   "sub": "بيزاف",
+   "n": 18,
+   "id": "Bizeff",
+   "site": "بيزيف",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Bizeff"
+   ]
+  },
+  {
+   "sub": "كوموجي",
+   "n": 17,
+   "id": "Komugi",
+   "site": "كومُغي",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Komugi"
+   ]
+  },
+  {
+   "sub": "بيسكي",
+   "n": 16,
+   "id": "Biscuit Krueger",
+   "site": "بيسكيت",
+   "method": "manual",
+   "score": 1.0,
+   "ids": [
+    "Biscuit Krueger"
+   ]
+  },
+  {
+   "sub": "فلاتر",
+   "n": 16,
+   "id": "Flutter",
+   "site": "فلاتر",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Flutter"
+   ]
+  },
+  {
+   "sub": "وولفين",
+   "n": 16,
+   "id": "Welfin",
+   "site": "ويلفين",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Welfin"
+   ]
+  },
+  {
+   "sub": "ميريم",
+   "n": 16,
+   "id": "Meruem",
+   "site": "ميروم",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Meruem"
+   ]
+  },
+  {
+   "sub": "كورو",
+   "n": 15,
+   "id": null,
+   "site": null,
+   "method": "ignored",
+   "score": 0,
+   "ids": [],
+   "kind": "thing"
+  },
+  {
+   "sub": "ميك",
+   "n": 14,
+   "id": "Mike",
+   "site": "مايك",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Mike"
+   ]
+  },
+  {
+   "sub": "يوركنيو",
+   "n": 14,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "جيدو",
+   "n": 14,
+   "id": "Gido",
+   "site": "غيدو",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Gido"
+   ]
+  },
+  {
+   "sub": "تزجيرا",
+   "n": 14,
+   "id": "Tsezguerra",
+   "site": "تسيزغيرا",
+   "method": "fuzzy",
+   "score": 0.8,
+   "ids": [
+    "Tsezguerra"
+   ]
+  },
+  {
+   "sub": "تسوبون",
+   "n": 14,
+   "id": "Tsubone",
+   "site": "تسوبوني",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Tsubone"
+   ]
+  },
+  {
+   "sub": "شيزوكو",
+   "n": 13,
+   "id": "Shizuku Murasaki",
+   "site": "شيزوكو",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Shizuku Murasaki"
+   ]
+  },
+  {
+   "sub": "رازور",
+   "n": 13,
+   "id": "Razor",
+   "site": "ريزر",
+   "method": "fuzzy",
+   "score": 0.9,
+   "ids": [
+    "Razor"
+   ]
+  },
+  {
+   "sub": "ميتو",
+   "n": 12,
+   "id": "Mito Freecss",
+   "site": "ميتو",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Mito Freecss"
+   ]
+  },
+  {
+   "sub": "زولديك",
+   "n": 12,
+   "id": null,
+   "site": null,
+   "method": "ignored",
+   "score": 0,
+   "ids": [],
+   "kind": "thing"
+  },
+  {
+   "sub": "نيون",
+   "n": 12,
+   "id": "Neon Nostrade",
+   "site": "نيون",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Neon Nostrade"
+   ]
+  },
+  {
+   "sub": "شيتا",
+   "n": 12,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "وينج",
+   "n": 11,
+   "id": "Wing",
+   "site": "وينغ",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Wing",
+    "Wong",
+    "Wong Li",
+    "Wong Ho"
+   ]
+  },
+  {
+   "sub": "ميلودي",
+   "n": 11,
+   "id": "Melody",
+   "site": "ميلودي",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Melody"
+   ]
+  },
+  {
+   "sub": "نوبونا",
+   "n": 11,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "كورتوبي",
+   "n": 10,
+   "id": "Kortopi",
+   "site": "كورتوبي",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Kortopi"
+   ]
+  },
+  {
+   "sub": "نوسترادو",
+   "n": 10,
+   "id": null,
+   "site": null,
+   "method": "ignored",
+   "score": 0,
+   "ids": [],
+   "kind": "thing"
+  },
+  {
+   "sub": "باتيرا",
+   "n": 10,
+   "id": "Battera",
+   "site": "باتيرا",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Battera",
+    "Battera's Lover",
+    "Battera's Castle"
+   ]
+  },
+  {
+   "sub": "هاجيا",
+   "n": 10,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "ليول",
+   "n": 10,
+   "id": "Leol",
+   "site": "ليول",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Leol",
+    "Leol's Squad"
+   ]
+  },
+  {
+   "sub": "تومبا",
+   "n": 9,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "جزيره الجشع",
+   "n": 9,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "شيدل",
+   "n": 9,
+   "id": "Cheadle Yorkshire",
+   "site": "تشيدل",
+   "method": "manual",
+   "score": 1.0,
+   "ids": [
+    "Cheadle Yorkshire"
+   ]
+  },
+  {
+   "sub": "هانزو",
+   "n": 8,
+   "id": "Hanzo",
+   "site": "هانزو",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Hanzo"
+   ]
+  },
+  {
+   "sub": "كوكورو",
+   "n": 8,
+   "id": "Kukuroo Mountain",
+   "site": "كوكورو",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Kukuroo Mountain"
+   ]
+  },
+  {
+   "sub": "شالنارك",
+   "n": 8,
+   "id": "Shalnark",
+   "site": "شالنارك",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Shalnark"
+   ]
+  },
+  {
+   "sub": "باكو",
+   "n": 8,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "ماسادورا",
+   "n": 8,
+   "id": "Masadora",
+   "site": "ماسادورا",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Masadora",
+    "Masadora Trade Shop NPC"
+   ]
+  },
+  {
+   "sub": "كيميرا",
+   "n": 8,
+   "id": null,
+   "site": null,
+   "method": "ignored",
+   "score": 0,
+   "ids": [],
+   "kind": "thing"
+  },
+  {
+   "sub": "كولتو",
+   "n": 8,
+   "id": "Colt",
+   "site": "كولت",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Colt"
+   ]
+  },
+  {
+   "sub": "اماني",
+   "n": 8,
+   "id": null,
+   "site": null,
+   "method": "ignored",
+   "score": 0,
+   "ids": [],
+   "kind": "thing"
+  },
+  {
+   "sub": "بونزو",
+   "n": 7,
+   "id": "Ponzu",
+   "site": "بونزو",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Ponzu"
+   ]
+  },
+  {
+   "sub": "زينو",
+   "n": 7,
+   "id": "Zeno Zoldyck",
+   "site": "زينو",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Zeno Zoldyck"
+   ]
+  },
+  {
+   "sub": "زازان",
+   "n": 7,
+   "id": "Zazan",
+   "site": "زازان",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Zazan",
+    "Zazan's Squad",
+    "Zazan's Palace"
+   ]
+  },
+  {
+   "sub": "نيفربيتو",
+   "n": 7,
+   "id": "Neferpitou",
+   "site": "نفيربيتو",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Neferpitou"
+   ]
+  },
+  {
+   "sub": "بروفادا",
+   "n": 7,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "بروفودا",
+   "n": 7,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "جوتوهو",
+   "n": 7,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "كوروتا",
+   "n": 6,
+   "id": "Kurta Clan",
+   "site": "عشيرة",
+   "method": "manual",
+   "score": 1.0,
+   "ids": [
+    "Kurta Clan"
+   ]
+  },
+  {
+   "sub": "ساتوتز",
+   "n": 6,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "كناري",
+   "n": 6,
+   "id": "Canary",
+   "site": "كاناري",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Canary"
+   ]
+  },
+  {
+   "sub": "سيلفا",
+   "n": 6,
+   "id": "Silva Zoldyck",
+   "site": "سيلفا",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Silva Zoldyck"
+   ]
+  },
+  {
+   "sub": "جوتو",
+   "n": 6,
+   "id": "Gotoh",
+   "site": "غوتو",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Gotoh"
+   ]
+  },
+  {
+   "sub": "النين",
+   "n": 6,
+   "id": "Nen",
+   "site": "النن",
+   "method": "manual",
+   "score": 1.0,
+   "ids": [
+    "Nen"
+   ]
+  },
+  {
+   "sub": "ماتشي",
+   "n": 6,
+   "id": "Machi Komacine",
+   "site": "ماتشي",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Machi Komacine"
+   ]
+  },
+  {
+   "sub": "دون",
+   "n": 6,
+   "id": null,
+   "site": null,
+   "method": "ignored",
+   "score": 0,
+   "ids": [],
+   "kind": "thing"
+  },
+  {
+   "sub": "يونجو",
+   "n": 6,
+   "id": "Yunju",
+   "site": "يونجو",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Yunju"
+   ]
+  },
+  {
+   "sub": "راموت",
+   "n": 6,
+   "id": "Rammot",
+   "site": "راموت",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Rammot"
+   ]
+  },
+  {
+   "sub": "جورتو",
+   "n": 6,
+   "id": null,
+   "site": null,
+   "method": "ignored",
+   "score": 0,
+   "ids": [],
+   "kind": "thing"
+  },
+  {
+   "sub": "بيجين",
+   "n": 6,
+   "id": "Peijin",
+   "site": "بيجين",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Peijin"
+   ]
+  },
+  {
+   "sub": "تيرادين",
+   "n": 6,
+   "id": "Teradein Neutral",
+   "site": "تيرادين",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Teradein Neutral"
+   ]
+  },
+  {
+   "sub": "بيشادورا",
+   "n": 6,
+   "id": "Bushidora Ambitious",
+   "site": "بوشيدورا",
+   "method": "fuzzy",
+   "score": 0.9,
+   "ids": [
+    "Bushidora Ambitious"
+   ]
+  },
+  {
+   "sub": "ميزاي",
+   "n": 6,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "زابان",
+   "n": 5,
+   "id": "Zaban City",
+   "site": "زابان",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Zaban City"
+   ]
+  },
+  {
+   "sub": "الشبح",
+   "n": 5,
+   "id": "Phantom Troupe",
+   "site": "فرقة",
+   "method": "manual",
+   "score": 1.0,
+   "ids": [
+    "Phantom Troupe"
+   ]
+  },
+  {
+   "sub": "بودورو",
+   "n": 5,
+   "id": "Bodoro",
+   "site": "بودورو",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Bodoro"
+   ]
+  },
+  {
+   "sub": "باشو",
+   "n": 5,
+   "id": "Basho",
+   "site": "باشو",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Basho"
+   ]
+  },
+  {
+   "sub": "فيتن",
+   "n": 5,
+   "id": "Feitan Portor",
+   "site": "فيتان",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Feitan Portor"
+   ]
+  },
+  {
+   "sub": "فيتان",
+   "n": 5,
+   "id": "Feitan Portor",
+   "site": "فيتان",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Feitan Portor"
+   ]
+  },
+  {
+   "sub": "فرانكلين",
+   "n": 5,
+   "id": "Franklin Bordeau",
+   "site": "فرانكلين",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Franklin Bordeau"
+   ]
+  },
+  {
+   "sub": "سوفرابي",
+   "n": 5,
+   "id": "Soufrabi",
+   "site": "سوفرابي",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Soufrabi"
+   ]
+  },
+  {
+   "sub": "نيج",
+   "n": 5,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "رينا",
+   "n": 5,
+   "id": "Reina",
+   "site": "رينا",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Reina"
+   ]
+  },
+  {
+   "sub": "جوريتو",
+   "n": 5,
+   "id": null,
+   "site": null,
+   "method": "ignored",
+   "score": 0,
+   "ids": [],
+   "kind": "thing"
+  },
+  {
+   "sub": "ميلوكي",
+   "n": 5,
+   "id": "Milluki Zoldyck",
+   "site": "ميلوكي",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Milluki Zoldyck"
+   ]
+  },
+  {
+   "sub": "سيد البحيره",
+   "n": 4,
+   "id": null,
+   "site": null,
+   "method": "ignored",
+   "score": 0,
+   "ids": [],
+   "kind": "thing"
+  },
+  {
+   "sub": "مينشي",
+   "n": 4,
+   "id": "Menchi",
+   "site": "مينشي",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Menchi"
+   ]
+  },
+  {
+   "sub": "بوهارا",
+   "n": 4,
+   "id": "Buhara",
+   "site": "بوهارا",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Buhara"
+   ]
+  },
+  {
+   "sub": "ماجيتان",
+   "n": 4,
+   "id": "Majtani",
+   "site": "ماجتاني",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Majtani"
+   ]
+  },
+  {
+   "sub": "بوربون",
+   "n": 4,
+   "id": "Bourbon",
+   "site": "بوربون",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Bourbon"
+   ]
+  },
+  {
+   "sub": "بادوكيا",
+   "n": 4,
+   "id": "Republic of Padokea",
+   "site": "باداكيا",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Republic of Padokea"
+   ]
+  },
+  {
+   "sub": "ساداسو",
+   "n": 4,
+   "id": "Sadaso",
+   "site": "ساداسو",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Sadaso"
+   ]
+  },
+  {
+   "sub": "لينسن",
+   "n": 4,
+   "id": "Linssen",
+   "site": "لينسن",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Linssen"
+   ]
+  },
+  {
+   "sub": "سكوالا",
+   "n": 4,
+   "id": "Squala",
+   "site": "سكوالا",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Squala"
+   ]
+  },
+  {
+   "sub": "زيبيل",
+   "n": 4,
+   "id": "Zepile",
+   "site": "زيبايل",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Zepile"
+   ]
+  },
+  {
+   "sub": "فينكس",
+   "n": 4,
+   "id": "Phinks Magcub",
+   "site": "فينكس",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Phinks Magcub"
+   ]
+  },
+  {
+   "sub": "انتوكيبا",
+   "n": 4,
+   "id": "Antokiba",
+   "site": "أنتوكيبا",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Antokiba",
+    "Antokiba Trade Shop NPC"
+   ]
+  },
+  {
+   "sub": "لين",
+   "n": 4,
+   "id": "Linne Horsdoeuvre",
+   "site": "لين",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Linne Horsdoeuvre",
+    "Lin Koshi",
+    "Linn"
+   ]
+  },
+  {
+   "sub": "بيجي",
+   "n": 4,
+   "id": "Peggy",
+   "site": "بيغي",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Peggy"
+   ]
+  },
+  {
+   "sub": "كولت",
+   "n": 4,
+   "id": "Colt",
+   "site": "كولت",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Colt"
+   ]
+  },
+  {
+   "sub": "نيفيربيتو",
+   "n": 4,
+   "id": "Neferpitou",
+   "site": "نفيربيتو",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Neferpitou"
+   ]
+  },
+  {
+   "sub": "ولفين",
+   "n": 4,
+   "id": "Welfin",
+   "site": "ويلفين",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Welfin"
+   ]
+  },
+  {
+   "sub": "كاسوجا",
+   "n": 4,
+   "id": "Kasuga",
+   "site": "كاسوغا",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Kasuga"
+   ]
+  },
+  {
+   "sub": "كاناري",
+   "n": 3,
+   "id": "Canary",
+   "site": "كاناري",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Canary"
+   ]
+  },
+  {
+   "sub": "جون فريكس",
+   "n": 3,
+   "id": "Gon Freecss",
+   "site": "غون فريكس",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Gon Freecss"
+   ]
+  },
+  {
+   "sub": "ريلفيلت",
+   "n": 3,
+   "id": "Riehlvelt",
+   "site": "ريلفيلت",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Riehlvelt"
+   ]
+  },
+  {
+   "sub": "بانجي",
+   "n": 3,
+   "id": null,
+   "site": null,
+   "method": "ignored",
+   "score": 0,
+   "ids": [],
+   "kind": "thing"
+  },
+  {
+   "sub": "توكينو",
+   "n": 3,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "بيسكت كروجر",
+   "n": 3,
+   "id": "Biscuit Krueger",
+   "site": "بيسكيت كروغر",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Biscuit Krueger"
+   ]
+  },
+  {
+   "sub": "كورو لوسيفير",
+   "n": 3,
+   "id": "Chrollo Lucilfer",
+   "site": "كرولو لوسيلفر",
+   "method": "fuzzy",
+   "score": 0.83,
+   "ids": [
+    "Chrollo Lucilfer"
+   ]
+  },
+  {
+   "sub": "جورينيو",
+   "n": 3,
+   "id": "Goreinu",
+   "site": "غورينو",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Goreinu"
+   ]
+  },
+  {
+   "sub": "كالوتو",
+   "n": 3,
+   "id": "Kalluto Zoldyck",
+   "site": "كالوتو",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Kalluto Zoldyck"
+   ]
+  },
+  {
+   "sub": "تازجيرا",
+   "n": 3,
+   "id": "Tsezguerra",
+   "site": "تسيزغيرا",
+   "method": "fuzzy",
+   "score": 0.8,
+   "ids": [
+    "Tsezguerra"
+   ]
+  },
+  {
+   "sub": "ليميرو",
+   "n": 3,
+   "id": "Limeiro",
+   "site": "ليميرو",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Limeiro"
+   ]
+  },
+  {
+   "sub": "بايكو",
+   "n": 3,
+   "id": "Pike",
+   "site": "بايك",
+   "method": "phonetic",
+   "score": 0.95,
+   "ids": [
+    "Pike",
+    "Piko"
+   ]
+  },
+  {
+   "sub": "بارو",
+   "n": 3,
+   "id": "Baro",
+   "site": "بارو",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Baro"
+   ]
+  },
+  {
+   "sub": "جاجانكن",
+   "n": 3,
+   "id": null,
+   "site": null,
+   "method": "ignored",
+   "score": 0,
+   "ids": [],
+   "kind": "thing"
+  },
+  {
+   "sub": "دييجو",
+   "n": 3,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "شايابوف",
+   "n": 3,
+   "id": "Shaiapouf",
+   "site": "شايابوف",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Shaiapouf"
+   ]
+  },
+  {
+   "sub": "شايا",
+   "n": 3,
+   "id": null,
+   "site": null,
+   "method": "none",
+   "score": 0,
+   "ids": []
+  },
+  {
+   "sub": "هينا",
+   "n": 3,
+   "id": "Hina",
+   "site": "هينا",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Hina"
+   ]
+  },
+  {
+   "sub": "ميتسوبا",
+   "n": 3,
+   "id": "Mitsuba",
+   "site": "ميتسوبا",
+   "method": "exact",
+   "score": 1.0,
+   "ids": [
+    "Mitsuba"
+   ]
+  }
+ ]
+}
