@@ -2,7 +2,7 @@
    المحطات: story_data.js · الأركات: data/content.json · الرسم: ability_scenes.js · التحكم: NEN_UI.mount · درع الحرق: ux.js يستدعي HXH_STORY.shield */
 (function(){
 'use strict';
-const D=document, X=()=>window.HXH_CTX, S=window.STORY, ST=S.st, W=S.who, IDS=Object.keys(W), COL=['--enh','--emi','--tra','--con','--man','--spe','--accent'];
+const D=document, X=()=>window.HXH_CTX, S=window.STORY, ST=S.st, W=S.who, IDS=Object.keys(W), COL=['--enh','--emi','--tra','--con','--man','--spe','--arc7'];
 const esc=s=>X().esc(String(s)), arc=a=>X().C.arcs[X().ARC_ORDER[a]], arcUrl=a=>'#/arc/'+X().enc(X().ARC_ORDER[a]), sname=a=>arc(a).ar.replace(/^أرك\s+/,''), reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const thumb=id=>{ const e=X().E[id], t=e?X().thumb(e,'who-img'):''; return `<span class="who-th">${t}</span>`; };
 /* أين كل شخصية في كل محطة */

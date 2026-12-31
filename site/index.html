@@ -20,7 +20,12 @@
 <link rel="stylesheet" href="nen_guide.css">
 <link rel="stylesheet" href="nen.css">
 <link rel="stylesheet" href="story.css">
+<link rel="stylesheet" href="arcs.css">
+<link rel="stylesheet" href="media.css">
+<link rel="stylesheet" href="gallery.css">
 <script>
+/* إن سقط ملف من ملفات الموقع أثناء التحميل نعيد تحميل الصفحة، مرتين على الأكثر */
+(function(){var bad=0;addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='SCRIPT'&&t.src)bad=1},true);addEventListener('load',function(){try{var n=+sessionStorage.getItem('hxh_rl')||0;if(bad&&n<2){sessionStorage.setItem('hxh_rl',n+1);location.reload()}else sessionStorage.removeItem('hxh_rl')}catch(e){}})})();
 /* يُطبَّق الوضع المحفوظ قبل الرسم لتفادي الوميض */
 (function(){try{if(localStorage.getItem('hxh_en')!=='1')document.documentElement.classList.add('hx-noen')}catch(e){document.documentElement.classList.add('hx-noen')}})();
 (function(){try{var t=localStorage.getItem('hxh_theme');if(!t)t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#e8ebf1':'#12101a'}catch(e){}})();
@@ -121,6 +126,12 @@
 <script src="vows.js"></script>
 <script src="story_data.js"></script>
 <script src="story.js"></script>
+<script src="arcs_data.js"></script>
+<script src="arcs.js"></script>
+<script src="media_data.js"></script>
+<script src="media.js"></script>
+<script src="gallery_data.js"></script>
+<script src="gallery.js"></script>
 <script src="ux.js"></script>
 <script src="discover.js"></script>
 <script src="names.js"></script>

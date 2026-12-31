@@ -309,7 +309,6 @@ table.kv td .ltr{direction:ltr;unicode-bidi:plaintext;display:inline-block}
 .barrow .bt i{display:block;height:100%;border-radius:2px;transform-origin:right;animation:grow .8s var(--ease) both}
 @keyframes grow{from{transform:scaleX(0)}}
 .barrow b{text-align:end;font-variant-numeric:tabular-nums}
-.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .gi{display:flex;flex-direction:column;gap:7px;color:var(--txt);background:var(--card);border:2px solid var(--edge);border-radius:var(--r);padding:8px;font-size:13px;transition:transform .14s var(--ease),box-shadow .14s var(--ease)}
 .gi:hover{text-decoration:none;transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--accent)}
 .gp{display:block;aspect-ratio:3/4;background:var(--bg2);border-radius:3px;overflow:hidden}

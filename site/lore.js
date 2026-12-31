@@ -1,4 +1,4 @@
-/* Story-lore views: Nen encyclopedia, world dossiers, ability catalog, statistics, gallery.  Registered on window.EXTRA (see route() in app.js). */
+/* Story-lore views: Nen encyclopedia, world dossiers, ability catalog, statistics.  Registered on window.EXTRA (see route() in app.js). */
 (function(){
 let LORE=null;
 const X=()=>window.HXH_CTX;
@@ -100,28 +100,6 @@ async function stats(){
   <div class="note">الأرقام تعدّ السجلات الموجودة في المرجع، وقد تتفاوت عن إحصاءات الويكي الحية؛ والشخصية التي تظهر في أكثر من أرك تُحسب في كل منها.</div>`);
 }
 
-/* ---- gallery (story art: volume covers, manga chapter art, 2011 anime stills) ---- */
-function gallery(tab){
-  tab=tab||'volume'; const ty={volume:'volume',chapter:'chapter',episode:'episode',location:'location'}[tab]||'volume';
-  const tabs=[['volume','أغلفة المجلدات'],['chapter','صور الفصول'],['episode','لقطات حلقات 2011'],['location','الأماكن']];
-  const rows=Object.values(X().E).filter(e=>e.ty===ty&&e.im&&e.im.length).sort((a,b)=>(a.number??1e9)-(b.number??1e9)||a.id.localeCompare(b.id,undefined,{numeric:true}));
-  const PER=48; const H0=X().parseHash(); let pg=Math.max(0,(parseInt(H0.q.p,10)||1)-1);
-  document.title='معرض الصور — مرجع هنتر × هنتر';
-  page(`<div class="crumbs"><a href="#/">الرئيسية</a> › معرض الصور</div><h1>معرض الصور</h1>
-  <p class="lead">صور من القصة نفسها مرتبطة بصفحاتها في Hunterpedia. الحقوق لـ Yoshihiro Togashi / Shueisha.</p>
-  <div class="filters">${tabs.map(([k,l])=>`<a class="chip" href="#/gallery/${k}" style="${k===tab?'border-color:var(--accent);color:var(--accent)':''}">${l}</a>`).join('')}</div>
-  <p class="muted">${rows.length} سجل مصوَّر</p><p class="sr" id="gstat" role="status" aria-live="polite"></p><div class="gal" id="gal"></div><div class="pager" id="gp"></div>`);
-  const draw=()=>{
-    const n=Math.max(1,Math.ceil(rows.length/PER)); if(pg>=n) pg=n-1;
-    document.getElementById('gal').innerHTML=rows.slice(pg*PER,(pg+1)*PER).map(e=>{
-      const im=/noimg/.test(location.search)?null:pickImg(e); if(!im) return `<a class="gi" href="${href(e.id)}"><span class="gp"></span><span class="gt" dir="auto">${esc(title(e))}</span></a>`;
-      return `<a class="gi" href="${href(e.id)}"><span class="gp has-img"><img src="${esc(imgThumb(im))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="imgOnErr(this)"${imgThumb(im)!==remoteThumb(im)?` data-r="${esc(remoteThumb(im))}"`:''}></span><span class="gt" dir="auto">${esc(title(e))}</span></a>`;
-    }).join('');
-    document.getElementById('gstat').textContent=n>1?`الصفحة ${pg+1} من ${n}`:'';
-    X().renderPager(document.getElementById('gp'),pg+1,n,(p,kb)=>{ pg=p-1; draw(); X().setHash(H0.path,{p:pg?String(pg+1):''},true); if(!kb) document.getElementById('gal').scrollIntoView({block:'start',behavior:'instant'}); });
-  };
-  draw();
-}
 
 
 /* الشروط والقيود في vows.js */
@@ -139,6 +117,6 @@ window.HXH_NENPROF=async function(e){
     <p class="muted" style="font-size:13px"><a href="#/abilities">كتالوج القدرات</a> · <a href="#/nen-guide">موسوعة النن</a> · <a href="#/vows">الشروط والقيود</a></p></div>`;
 };
 
-window.EXTRA={'nen-guide':nenGuide,lore:loreView,stats:stats,gallery:gallery};
+window.EXTRA={'nen-guide':nenGuide,lore:loreView,stats:stats};
 window.addEventListener('load',()=>{ /* prefetch */ setTimeout(()=>{ load().catch(()=>{}); },1500); });
 })();

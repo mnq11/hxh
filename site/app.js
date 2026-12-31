@@ -124,7 +124,7 @@ function skeleton(kind){
 }
 const skelKind = () => { const r = parseHash().parts[0]||''; return r===''?'home':(TYPE_ROUTE_REV[r]||r==='media')?'list':r==='e'?'entity':'x'; };
 function skSoon(){ clearTimeout(skTimer); skTimer = setTimeout(()=>{ $app.setAttribute('aria-busy','true'); $app.innerHTML = skeleton(skelKind()); }, 170); }
-function failBox(title, msg, retry){
+function failBox(title, msg, retry){ clearTimeout(skTimer);
   $app.removeAttribute('aria-busy');
   $app.innerHTML = `<div class="failbox" role="alert"><svg class="fm" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8l20.800 12v24L32 56 11.200 44V20z" fill="none" stroke="var(--tra)" stroke-width="4" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M32 22v15M32 44v2" stroke="var(--tra)" stroke-width="5" stroke-linecap="round"/></svg><h2>${esc(title)}</h2><p>${esc(msg)}</p><div class="failact"><button type="button" class="btn primary" id="retry">أعد المحاولة</button><a class="btn" href="#/">الصفحة الرئيسية</a></div></div>`;
   const b = document.getElementById('retry'); if(b){ b.addEventListener('click', retry); b.focus({preventScroll:true}); }
@@ -165,16 +165,19 @@ let booted=false;
 let EPO=null;   // أحكام مراجعة الفريق بالمشاهدة: {رقم الحلقة:{المعرّف:'yes'|'no'|'unsure'}} (data/ep_chars_overrides.json)
 let EPW=null;   // الشخصيات المرتبطة في ملخص كل حلقة في الويكي: {رقم الحلقة:{المعرّف:عدد مرات الربط}} (data/ep_chars_wiki.json)
 let CATS=null;   // تصنيفات الشخصيات المنسّقة بالعربية (data/cats_ar.json)
-async function fetchJSON(u){
+/* محاولتان إضافيتان حين ينقطع الاتصال: قد يُسقط الخادم المحلي طلباً إن طُلبت ملفات كثيرة معاً */
+async function fetchJSON(u, left=2){
   const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 25000);
   try{ const r = await fetch(u,{signal:ctl.signal}); if(!r.ok) throw new Error(u+' ('+r.status+')'); return await r.json(); }
+  catch(e){ if(!(e instanceof TypeError)||!left||navigator.onLine===false) throw e; }
   finally{ clearTimeout(t); }
+  await new Promise(f=>setTimeout(f,250)); return fetchJSON(u,left-1);
 }
 async function boot(){
   initUi();
   $app.setAttribute('aria-busy','true'); $app.innerHTML = skeleton(skelKind());
   try{
-    const [e,ed,c] = await Promise.all(['data/entities.json','data/edges.json','data/content.json'].map(fetchJSON));
+    const [e,ed,c] = await Promise.all(['data/entities.json','data/edges.json','data/content.json'].map(u=>fetchJSON(u)));
     E=e; EDGES=ed; C=c;
     try{ const r=await fetch(LOCAL+'manifest.json'); if(r.ok) MF=await r.json(); }catch(_){ MF={}; }
     try{ TR=await fetchJSON('data/tr.json'); }catch(_){ TR={}; }
@@ -298,11 +301,9 @@ function route(){
   try{
     if(!r) return home();
     { const X=window.EXTRA||{}; if(X[r]){ skSoon(); Promise.resolve(X[r](a,b)).catch(err=>{ console.error(err); failBox('تعذّر عرض الصفحة', err&&err.message||'خطأ غير متوقع', retry); }); return; } }
-    if(r==='arc') return arcView(a);
     if(r==='e') return entity(a);
     if(TYPE_ROUTE_REV[r]) return listView(TYPE_ROUTE_REV[r]);
     if(r==='world') return worldView();
-    if(r==='media') return mediaView(a);
     if(r==='graph') return graphView(a);
     if(r==='more') return moreView();
     if(r==='search') return searchView(a||'');
@@ -377,35 +378,6 @@ function arcStrip(){
 }
 
 /* القصة في story.js */
-
-/* ---------- arc ---------- */
-function arcView(a){
-  const d = C.arcs[a]; if(!d) return page('<div class="note">أرك غير معروف.</div>');
-  const r = arcRange(a);
-  const e = E[a];
-  const people = Object.values(E).filter(x=>x.ty==='character'&&(x.arcs||[]).includes(a)).sort((x,y)=>importance(y)-importance(x));
-  const groups = Object.values(E).filter(x=>x.ty==='group'&&(INC[x.id]||[]).some(([f,rl])=>E[f]&&E[f].ty==='character'&&(E[f].arcs||[]).includes(a)));
-  const idx = ARC_ORDER.indexOf(a);
-  const am=ty=>{ const xs=Object.values(E).filter(x=>x.ty===ty&&x.arc===a&&x.im&&x.im.length&&x.number!=null).sort((p,q)=>p.number-q.number); const st=Math.max(1,Math.floor(xs.length/12)); return xs.filter((_,i)=>i%st===0).slice(0,12); };
-  setTitle(d.ar);
-  page(`<div class="crumbs"><a href="#/story">القصة</a> › ${esc(d.ar)}</div>
-  <div class="arc-head${e&&pickImg(e)?' hasbg':''}" style="--c:${ARC_COL[idx]}">${e?thumb(e,'arcbg'):''}<span class="kicker">الأرك ${d.n} من 7</span><h1>${esc(d.ar)} <small class="muted" dir="ltr">${esc(d.en)}</small></h1>
-  <p class="lead">${esc(d.tagline)}</p></div>
-  <div class="tags">${r.ch?`<span class="pill">الفصول ${r.ch[0]}–${r.ch[1]} (${r.nch})</span>`:''}${r.ep?`<span class="pill">حلقات 2011: ${r.ep[0]}–${r.ep[1]}</span>`:''}${r.ep||r.nch?`<a class="chip" href="#/media/arc:${enc(a)}">عرض الفصول والحلقات</a>`:''}${e?`<a class="chip" href="${esc(e.u)}" target="_blank" rel="noopener">صفحة الويكي</a>`:''}</div>
-  <h2>الملخص</h2><div class="box"><p>${esc(d.summary)}</p></div>
-  ${rail('وجوه الأرك','#/characters','character',0,people.filter(x=>x.im&&x.im.length).slice(0,16))}
-  ${rail('فصول الأرك','#/media/chapters?arc='+enc(a),'chapter',0,am('chapter'))}
-  ${rail('حلقات الأرك','#/media/episode?arc='+enc(a),'episode',0,am('episode'))}
-  <div class="two"><div><h2>نقاط التحوّل</h2><ul class="clean">${d.turning_points.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
-  <div><h2>المحاور</h2><ul class="clean">${d.themes.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>
-  <h2>محطّات الأرك</h2><ol>${d.stages.map(([en,ar])=>`<li>${esc(ar)} <span class="muted" dir="ltr">— ${esc(en)}</span></li>`).join('')}</ol>
-  <h2>الشخصيات المرتبطة (${people.length})</h2>
-  <div class="note">القائمة مبنية على وجود قسم أو تصنيف للأرك في صفحة الشخصية، وقد تشمل ظهوراً عابراً.</div>
-  <div class="grid">${people.slice(0,36).map(card).join('')}</div>
-  ${people.length>36?`<h3>باقي الشخصيات</h3>${chips(people.slice(36).map(p=>p.id))}`:''}
-  ${groups.length?`<h2>المنظمات المشاركة</h2>${chips(groups.sort((x,y)=>importance(y)-importance(x)).map(g=>g.id),30)}`:''}
-  <p style="display:flex;justify-content:space-between;margin-top:30px">${idx>0?`<a href="#/arc/${enc(ARC_ORDER[idx-1])}">→ ${esc(C.arcs[ARC_ORDER[idx-1]].ar)}</a>`:'<span></span>'}${idx<6?`<a href="#/arc/${enc(ARC_ORDER[idx+1])}">${esc(C.arcs[ARC_ORDER[idx+1]].ar)} ←</a>`:''}</p>`);
-}
 
 /* ---------- list views ---------- */
 const SORTS = {imp:'الأهمية', ar:'أبجدي عربي', en:'أبجدي إنجليزي'};
@@ -841,78 +813,6 @@ function worldView(){
   <p><a class="chip" href="#/groups">كل المنظمات (${count('group')})</a></p>`);
 }
 
-/* ---------- media ---------- */
-function mediaView(tab){
-  tab = tab||'chapters'; let legacyArc = '';
-  if(tab.startsWith('arc:')){ legacyArc = tab.slice(4); tab='chapters'; }
-  if(!['chapters','episode','volume'].includes(tab)) tab='chapters';
-  const base = '#/media/'+tab;
-  if(legacyArc && ARC_ORDER.includes(legacyArc)) { try{ history.replaceState(history.state,'',buildHash(base,{arc:legacyArc})); }catch(_){} }
-  const tabs=[['chapters','الفصول'],['episode','حلقات 2011'],['volume','المجلدات']];
-  const typ = tab==='chapters'?'chapter':tab;
-  const hasArc = typ!=='volume';
-  const DEF = {arc:'',q:'',sort:'n',dir:'asc'};
-  const readState = q => { const s=Object.assign({},DEF); const a=q.arc||legacyArc; if(hasArc&&ARC_ORDER.includes(a)) s.arc=a; s.q=(q.q||'').slice(0,80);
-    if(['n','t','arc','vol'].includes(q.sort)) s.sort=q.sort; if(q.dir==='desc') s.dir='desc'; return s; };
-  const st = readState(parseHash().q);
-  const toQuery = () => { const o={}; for(const k of Object.keys(DEF)) if(st[k]!==DEF[k]) o[k]=st[k]; return o; };
-  const src = Object.values(E).filter(e=>e.ty===typ);
-  const rows0 = src.slice().sort((a,b)=>(a.number??1e9)-(b.number??1e9)||a.id.localeCompare(b.id,undefined,{numeric:true}));
-  const volCount = {}; if(typ==='volume') SEQ.chapter.forEach(c=>{ if(c.volume!=null) volCount[c.volume]=(volCount[c.volume]||0)+1; });
-  const keyOf = new Map(rows0.map(e=>[e, norm(e.id+' '+(e.f.name?.t||'')+' '+(e.f['episode title']?.t||'')+' '+(e.f['volume title']?.t||'')+' '+(typ==='chapter'?arTitleOf(e):''))]));
-  const cols = typ==='chapter' ? [['n','#'],['t','العنوان'],['arc','الأرك'],['vol','المجلد']] : typ==='volume' ? [['n','المجلد'],['t','العنوان'],['vol','عدد الفصول']] : [['n','#'],['t','العنوان'],['arc','الأرك'],['ad','الفصول المقتبسة']];
-  setTitle(tabs.find(t=>t[0]===tab)[1]);
-  const th = ([k,l]) => ['n','t','arc','vol'].includes(k) ? `<th scope="col" data-k="${k}" class="c-${k}"><button type="button" class="thb" data-sort="${k}">${l}<span class="ar" aria-hidden="true"></span></button></th>` : `<th scope="col" class="c-${k} hide-s">${l}</th>`;
-  page(`<div class="mediaview"><div class="crumbs"><a href="#/">الرئيسية</a> › الفصول والحلقات</div><h1>الفصول والحلقات والمجلدات</h1>
-  <p class="muted"><a class="chip" href="#/watch">مشاهدة حلقات الأنمي</a> <a class="chip" href="#/read/1">قراءة الفصول</a></p>
-  <div class="filters lv-bar" role="search">
-  <div class="lv-tabs" role="group" aria-label="نوع المادة">${tabs.map(([k,l])=>`<a class="chip ${k===tab?'on':''}" href="#/media/${k}"${k===tab?' aria-current="page"':''}>${l}</a>`).join('')}</div>
-  ${hasArc?`<select id="arcsel" aria-label="الأرك"><option value="">كل الأركات</option>${ARC_ORDER.map(a=>`<option value="${a}"${a===st.arc?' selected':''}>${esc(C.arcs[a].ar)}</option>`).join('')}</select>`:''}
-  <input id="mq" type="search" placeholder="فلترة بالعنوان أو الرقم…" aria-label="فلترة بالعنوان أو الرقم" value="${esc(st.q)}" autocomplete="off">
-  <button type="button" class="chip clr" id="mclr" hidden>مسح الفلاتر</button></div>
-  <p class="muted lv-count" id="mc" role="status" aria-live="polite"></p>
-  <div class="scroller mtbl"><table class="datatable"><caption class="sr">${tabs.find(t=>t[0]===tab)[1]}: انقر عنوان العمود للفرز</caption><thead><tr>${cols.map(th).join('')}</tr></thead><tbody id="mb"></tbody></table></div></div>`);
-  const root=$app.querySelector('.mediaview'), $=id=>document.getElementById(id);
-  const arcsel=$('arcsel'), mq=$('mq');
-  const cmp = {
-    n:(a,b)=>(a.number??1e9)-(b.number??1e9)||a.id.localeCompare(b.id,undefined,{numeric:true}),
-    t:(a,b)=>typ==='chapter' ? ((arTitleOf(a)||'~').localeCompare(arTitleOf(b)||'~','ar')||cmp.n(a,b)) : origTitle(a).localeCompare(origTitle(b),'en',{sensitivity:'base'}),
-    arc:(a,b)=>(ARC_ORDER.indexOf(a.arc)<0?9:ARC_ORDER.indexOf(a.arc))-(ARC_ORDER.indexOf(b.arc)<0?9:ARC_ORDER.indexOf(b.arc))||cmp.n(a,b),
-    vol:(a,b)=>typ==='volume' ? ((volCount[a.number]||0)-(volCount[b.number]||0)||cmp.n(a,b)) : ((a.volume??1e9)-(b.volume??1e9)||cmp.n(a,b))
-  };
-  function draw(){
-    const q = norm(st.q);
-    const rs = rows0.filter(e=>(!st.arc||e.arc===st.arc) && (!q || keyOf.get(e).includes(q)));
-    rs.sort(cmp[st.sort]); if(st.dir==='desc') rs.reverse();
-    const act = !!(st.arc||st.q); $('mclr').hidden = !act;
-    $('mc').textContent = `${rs.length} سجل${act?` من أصل ${rows0.length}`:''}`;
-    root.querySelectorAll('th[data-k]').forEach(t=>{ const on=t.dataset.k===st.sort; t.setAttribute('aria-sort', on?(st.dir==='desc'?'descending':'ascending'):'none'); t.querySelector('.ar').textContent = on?(st.dir==='desc'?' ↓':' ↑'):''; });
-    $('mb').innerHTML = rs.map(e=>{
-      const arc = e.arc?`<a href="#/arc/${enc(e.arc)}">${esc(C.arcs[e.arc]?.ar||e.arc)}</a>`:'';
-      const dh = href(e.id);
-      if(typ==='chapter'){ const o=e.f.name?.t||e.id, t=trSeg(o)!==o?trSeg(o):arTitleOf(e); return `<tr data-href="${dh}"><td class="c-n">${e.number??''}</td><td class="c-t"><div class="mt">${thumb(e,'mth')}<div class="mtx"><a href="${dh}" dir="auto">${esc(t||o)}</a>${t?`<span class="orig" dir="ltr">${esc(o)}</span>`:''}</div></div></td><td class="c-arc">${arc}</td><td class="c-vol hide-s">${e.volume??''}</td></tr>`; }
-      if(typ==='volume') return `<tr data-href="${dh}"><td class="c-n"><a href="${dh}">${esc(e.id)}</a></td><td class="c-t"><div class="mt">${thumb(e,'mth')}<div class="mtx" dir="auto">${esc(trSeg(e.f['volume title']?.t||''))}${e.f['volume title']?.t&&trSeg(e.f['volume title'].t)!==e.f['volume title'].t?`<span class="orig" dir="ltr">${esc(e.f['volume title'].t)}</span>`:''}</div></div></td><td class="c-vol">${volCount[e.number]||''}</td></tr>`;
-      const ad=(e.adapted||[]); return `<tr data-href="${dh}"><td class="c-n">${e.number??''}</td><td class="c-t"><div class="mt">${thumb(e,'mth ep')}<div class="mtx"><a href="${dh}" dir="auto">${esc(trSeg(e.f['episode title']?.t||'')||e.id)}</a>${e.f['episode title']?.t&&trSeg(e.f['episode title'].t)!==e.f['episode title'].t?`<span class="orig" dir="ltr">${esc(e.f['episode title'].t)}</span>`:''}</div></div></td><td class="c-arc">${arc}</td><td class="c-ad hide-s">${ad.length?(ad.length>1?ad[0]+'–'+ad[ad.length-1]:ad[0]):''}</td></tr>`;
-    }).join('') || `<tr><td colspan="${cols.length}" class="empty-cell">لا سجلات تطابق الفلاتر. <button type="button" class="chip clr" data-clr>مسح الفلاتر</button></td></tr>`;
-    setTitle(tabs.find(t=>t[0]===tab)[1]+(act?' (مرشَّحة)':''));
-  }
-  const commit = push => { draw(); setHash(base, toQuery(), push); };
-  const syncCtl = () => { if(arcsel) arcsel.value=st.arc; mq.value=st.q; };
-  let qT=0;
-  mq.addEventListener('input',()=>{ clearTimeout(qT); qT=setTimeout(()=>{ st.q=mq.value.trim(); commit(false); },200); });
-  if(arcsel) arcsel.addEventListener('change',()=>{ st.arc=arcsel.value; commit(true); });
-  const clear = () => { st.arc=''; st.q=''; syncCtl(); commit(true); };
-  $('mclr').addEventListener('click',clear);
-  root.addEventListener('click',ev=>{
-    if(ev.target.closest('[data-clr]')){ clear(); return; }
-    const b=ev.target.closest('.thb'); if(!b) return; const k=b.dataset.sort;
-    if(st.sort===k) st.dir = st.dir==='asc'?'desc':'asc'; else { st.sort=k; st.dir='asc'; }
-    commit(true); const nb = root.querySelector(`.thb[data-sort="${k}"]`); if(nb) nb.focus({preventScroll:true});
-  });
-  LISTCTL = { base: base, root: root, fromHash(q){ Object.assign(st, readState(q)); syncCtl(); draw(); } };
-  draw();
-}
-
 /* ---------- more ---------- */
 function moreView(){
   setTitle('مواد أخرى');
@@ -1029,7 +929,7 @@ function drawGraph(center){
   tick();
 }
 
-window.HXH_CTX = { thumb, rail, mediaRail, railItems, trSeg, trQual, get TR(){return TR}, get E(){return E}, get C(){return C}, searchHits, TYPE_AR, NEN_AR, page, esc, enc, norm, href, title, chips, nenTag, importance, pickImg, imgThumb, remoteThumb, NEN_COLOR, ARC_ORDER,
+window.HXH_CTX = { thumb, rail, mediaRail, railItems, trSeg, trQual, get TR(){return TR}, get E(){return E}, get INC(){return INC}, imgFull, imgFilePage, listCtl:o=>{ LISTCTL=o; }, get C(){return C}, searchHits, TYPE_AR, NEN_AR, page, esc, enc, norm, href, title, chips, nenTag, importance, pickImg, imgThumb, remoteThumb, NEN_COLOR, ARC_ORDER,
   /* إضافات (لا حذف): روابط بمعاملات، إعلان، ترقيم، هيكل تحميل، أقسام قابلة للمشاركة */
   parseHash, buildHash, setHash, query:()=>parseHash().q, setTitle, toast, card, rowItem, renderPager, skeleton, failBox, esec, tocHtml, spyToc, plainChips, arTitleOf, charactersIn, relatedOf, ic, avatar, statusTag, SITE, epWiki:n=>(EPW&&EPW[n])||null, epVerdict:n=>(EPO&&EPO[n])||null };
 boot();

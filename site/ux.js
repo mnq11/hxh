@@ -403,12 +403,7 @@ function shieldPage(){
     veilEl($('#app #nen'),key);
   }else if(ri.r==='arc'){
     const i=A.indexOf(ri.a); if(i<=u||revealed.has('arc:'+ri.a)) return;
-    const kids=[...$('#app').children]; const hs=kids.filter(n=>n.tagName==='H2');
-    const s=hs.find(n=>n.textContent.trim()==='الملخص'), t=hs.find(n=>/^الشخصيات المرتبطة/.test(n.textContent.trim()));
-    let nodes;
-    if(s&&t&&kids.indexOf(s)<kids.indexOf(t)) nodes=kids.slice(kids.indexOf(s),kids.indexOf(t));
-    else nodes=[$('#app .box')];
-    veilNodes(nodes,'arc:'+ri.a);
+    const b=$('#app .ar-body'); if(b) veilNodes([b],'arc:'+ri.a);
   }
 }
 function scanBadges(){
@@ -424,7 +419,7 @@ function scanBadges(){
 function applyShield(){
   unveilAll();
   $$('#app .ux-spoil').forEach(n=>n.remove()); $$('#app [data-ux-b]').forEach(n=>n.removeAttribute('data-ux-b'));
-  safe(shieldPage,'shieldPage'); safe(scanBadges,'badges'); if(window.HXH_STORY) window.HXH_STORY.shield(); updateShieldBtn();
+  safe(shieldPage,'shieldPage'); safe(scanBadges,'badges'); if(window.HXH_STORY) window.HXH_STORY.shield(); if(window.HXH_MEDIA) window.HXH_MEDIA.shield(); if(window.HXH_GALLERY) window.HXH_GALLERY.shield(); updateShieldBtn();
 }
 
 function enBtn(){
