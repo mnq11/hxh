@@ -20,8 +20,8 @@ Thumbs.db
 data/pages.jsonl
 
 # وسائط وملفات محمية بحقوق النشر (لا تُرفع)
-assets/images/o/
-assets/manga/
+assets/
+site/pages/
 *.mp4
 *.mkv
 *.avi
