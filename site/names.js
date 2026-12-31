@@ -74,7 +74,7 @@ function buildIndex(){
   RX=new RegExp('(^|[^\\u0600-\\u06FF\\u064B-\\u0652])([بلفك]{0,2})('+names.join('|')+')(?=(?:ها|هم|ه|ك|ي|نا)?(?![\\u0600-\\u06FF]))','g');
   return true;
 }
-const SKIPT='.w-raw,.who-c,.pg-an,.nr-ex,.cr-line,.mention,script,style,textarea,select,option,button,input,svg,#pal,header,footer,nav,.bnav,.hx-toast,.nimg,.en,.len,.fen,.orig,.cnt,.stamp,[hidden],.tocbar,.crumbs,.pal-item';
+const SKIPT='.ng-lab,.ng-s,.w-raw,.who-c,.pg-an,.nr-ex,.cr-line,.mention,script,style,textarea,select,option,button,input,svg,#pal,header,footer,nav,.bnav,.hx-toast,.nimg,.en,.len,.fen,.orig,.cnt,.stamp,[hidden],.tocbar,.crumbs,.pal-item';
 const seen=new WeakSet();
 function curId(){ const m=location.hash.match(/^#\/e\/([^?]+)/); try{ return m?decodeURIComponent(m[1]):''; }catch(_){ return ''; } }
 function mentionScan(root){

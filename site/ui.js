@@ -8,8 +8,8 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ic=(n,cls='i')=>`<svg class="${cls}" aria-hidden="true"><use href="#${n}"/></svg>`;
 
 /* ───────── الأنواع الستة: الدائرة كما في القصة ─────────
-   الإطلاق نقيض التجسيد، والتعزيز نقيض التحكّم. التخصّص استثناء لا تنطبق عليه النسب. */
-const RING=['Enhancement','Transmutation','Emission','Manipulation','Specialization','Conjuration'];
+   الإطلاق نقيض التجسيد، والتحويل نقيض التحكّم، والتعزيز نقيض التخصّص (الفصلان 83 و108: المجسِّد يتقن التحويل 80% والتعزيز والتحكم 60% والإطلاق 40%). التخصّص استثناء لا تنطبق عليه النسب. */
+const RING=['Enhancement','Transmutation','Conjuration','Specialization','Manipulation','Emission'];
 const VAR={Enhancement:'--enh',Transmutation:'--tra',Emission:'--emi',Manipulation:'--man',Specialization:'--spe',Conjuration:'--con'};
 const AR={Enhancement:'التعزيز',Transmutation:'التحويل',Emission:'الإطلاق',Manipulation:'التحكّم',Specialization:'التخصّص',Conjuration:'التجسيد'};
 const WATER={Enhancement:'يتغيّر حجم الماء',Transmutation:'يتغيّر طعم الماء',Emission:'يتغيّر لون الماء',Manipulation:'تتحرّك ورقة الشجر على السطح',Specialization:'يظهر تغيّر مختلف تماماً عن الأنواع الخمسة',Conjuration:'تظهر شوائب في الماء'};
@@ -41,11 +41,12 @@ const NAV=[
    ['#/nen-guide','i-guide','موسوعة النن','53 مدخلاً من الأورا إلى العهود'],
    ['#/abilities','i-ability','كتالوج القدرات','249 قدرة بأنواعها'],
    ['#/vows','i-vow','الشروط والقيود','ثمن القوة وعهودها']]},
- {id:'tools',t:'أدوات',ic:'i-graph',m:['graph','stats','more','search','compare','quiz','favs','chapter-review','speakers','verify'],items:[
+ {id:'tools',t:'أدوات',ic:'i-graph',m:['graph','stats','more','search','compare','quiz','favs','chapter-review','speakers','persons','verify'],items:[
    ['#/graph','i-graph','شبكة العلاقات','خريطة تفاعلية للقرابة والانتماء'],
    ['#/stats','i-stats','إحصاءات القصة','أرقام محسوبة من السجلات'],
    ['#/chapter-review','i-guide','مراجعة حدود الفصول','صحّح وقت بداية الفصل داخل الحلقة'],
    ['#/speakers','i-people','تحديد المتحدثين','من قال كل سطر في الحوار'],
+   ['#/persons','i-people','بصمات الشخصيات','من ظهر في كل لقطة، بالشكل والملابس'],
    ['#/verify','i-guide','فحص الترجمة والتوقيت','قياس توقيت العربية والإنجليزية واتساق النص'],
    ['#/compare','i-people','مقارنة شخصيتين','قدرات وعلاقات وأقصر طريق بينهما'],
    ['#/quiz','i-water','اختبار الماء','اكتشف نوع نن‏ك'],
