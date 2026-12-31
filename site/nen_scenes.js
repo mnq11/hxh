@@ -18,7 +18,7 @@ const stroke=(c,pts,x,y,h)=>{ c.beginPath(); pts.forEach((q,i)=>{ const X=x+q[0]
 let OFF=null;
 /* f: {x,y,h, aura:0..1, parts:{عضو:مضاعف}, thick, col, mode:'ten|burst|leak|still', pose, dim, id, tilt, flip} */
 function person(k,f){
-  const {c,t,dt}=k, h=f.h, x=f.x, y=f.y, col=f.col||GOLD, A=f.aura===undefined?0:f.aura, P=f.parts||{}; const m=p=>P[p]===undefined?(P.all===undefined?1:P.all):P[p];
+  const {c,t,dt}=k, h=f.h, x=f.x, y=f.y, col=k.tint&&(!f.col||f.col===GOLD)?k.tint:f.col||GOLD, A=f.aura===undefined?0:f.aura, P=f.parts||{}; const m=p=>P[p]===undefined?(P.all===undefined?1:P.all):P[p];
   c.save(); if(f.flip){ c.translate(x*2,0); c.scale(-1,1); } if(f.tilt){ c.translate(x,y); c.rotate(f.tilt); c.translate(-x,-y); }
   if(A>.01){ OFF=OFF||document.createElement('canvas'); const w=k.W,hh=k.H,r=k.r; if(OFF.width!==Math.round(w*r)||OFF.height!==Math.round(hh*r)){ OFF.width=Math.round(w*r); OFF.height=Math.round(hh*r); } const o=OFF.getContext('2d');
     [[2.1,.26,14],[1,.5,6]].forEach(([mul,al,bl],L)=>{ o.setTransform(r,0,0,r,0,0); o.clearRect(0,0,w,hh); o.lineCap=o.lineJoin='round';
@@ -29,6 +29,8 @@ function person(k,f){
   if(!f.nobody){ [[5,edge],[0,body]].forEach(([e,s])=>PARTS.forEach(p=>{ c.lineWidth=WID[p]*h+e; c.strokeStyle=s; stroke(c,bone(p,f.pose),x,y,h); }));
     if(f.dead){ c.strokeStyle='#8a86a0'; c.lineWidth=2; [-.022,.022].forEach(d=>{ const X=x+d*h,Y=y-.905*h,s=h*.012; c.beginPath(); c.moveTo(X-s,Y-s); c.lineTo(X+s,Y+s); c.moveTo(X+s,Y-s); c.lineTo(X-s,Y+s); c.stroke(); }); }
     else { c.fillStyle=m('eye')>1.2&&A>.05?'#fff':'#cfc8ea'; [-.022,.022].forEach(d=>{ c.beginPath(); c.arc(x+d*h+(f.pose==='punch'?h*.018:0),y-.905*h,h*(m('eye')>1.2&&A>.05?.013:.009),0,7); c.fill(); }); } }
+  /* وجه الشخصية من صورتها (صفحة القدرات) */
+  if(f.face&&f.face.naturalWidth&&!f.nobody){ const R=h*.105,X=x,Y=y-h*.915,iw=f.face.naturalWidth,ih=f.face.naturalHeight,b=f.face.crop||(ih<iw*1.25?[.5,.48,.74]:[.5,.36,.74]), q=Math.min(b[2]*iw,ih), sx=cl(b[0]*iw-q/2,0,iw-q), sy=cl(b[1]*ih-q/2,0,ih-q); c.save(); c.beginPath(); c.arc(X,Y,R,0,7); c.fillStyle='#d9d3ea'; c.fill(); c.clip(); if(f.flip){ c.translate(X*2,0); c.scale(-1,1); } if(f.dead) c.globalAlpha*=.5; c.drawImage(f.face,sx,sy,q,q,X-R,Y-R,R*2,R*2); c.restore(); c.lineWidth=2.5; c.strokeStyle=A>.05?col:edge; c.beginPath(); c.arc(X,Y,R,0,7); c.stroke(); }
   /* الجسيمات */
   const ps=k.ps[f.id||'a']||(k.ps[f.id||'a']=[]); const mode=f.mode||'still', rate=A*(mode==='burst'?150:mode==='leak'?95:mode==='ten'?46:22)*(k.W<520?.6:1); k.acc[f.id||'a']=(k.acc[f.id||'a']||0)+rate*dt; let n=Math.floor(k.acc[f.id||'a']); k.acc[f.id||'a']-=n; n=Math.min(n,14);
   while(n-->0&&ps.length<260){ const on=PARTS.filter(p=>m(p)>.05); if(!on.length) break; let p=on[Math.random()*on.length|0]; if(m(p)<Math.random()*1.1&&on.length>1) p=on.reduce((a,b)=>m(b)>m(a)?b:a); const b=bone(p,f.pose), i=Math.random()*(b.length-1)|0, u=Math.random(), q=[lerp(b[i][0],b[i+1][0],u),lerp(b[i][1],b[i+1][1],u)], s=Math.random()<.5?-1:1, w=WID[p]*.55;
@@ -195,4 +197,5 @@ SC.arena=()=>({S:{pl:'tower',fl:120,nen:'0'},ctl:[seg('pl','المكان',[['tow
     else { const X=k.W*.66,Y=k.fy-k.h*.5,on=S.nen==='1'; ground(k,k.fy); k.u=lerp(k.u||0,on?1:0,cl(k.dt*1.4)); c.save(); c.globalAlpha=on?1:.35; for(let i=0;i<5;i++){ c.strokeStyle=rgba('#45a9de',.8-i*.14); c.lineWidth=5; c.beginPath(); c.ellipse(X,Y,k.h*(.2+i*.035+Math.sin(k.t*3+i)*.01),k.h*(.44+i*.03),0,0,7); c.stroke(); } c.restore(); text(k,on?'مفتوحة':'مغلقة',X,28,{s:15,c:on?GREEN:RED}); person(k,{x:lerp(k.W*.25,X-10,k.u),y:k.fy,h:k.h*lerp(.9,.62,k.u),aura:on?.8:0,mode:'ten'}); } },
   say:S=>S.pl==='greed'?(S.nen==='1'?'مستخدم نن، فتدخله اللعبة إلى الجزيرة.':'اللعبة لا تستجيب: لا يدخلها إلا مستخدمو النن.'):S.fl>=200?'من هنا فصاعداً كل مقاتل مستخدم نن. ومن يصل جاهلاً به يُستقبَل بهجوم.':`الطابق ${S.fl}: ما زال يكفيك القتال العادي.`});
 window.NEN_SCENES=SC;
+window.NEN_DRAW={glass,person,text,ground,arrow,rgba,css,VAR,AR,RING,pct,lerp,cl,RED,GOLD,GREEN,seg,rng,btn};
 })();

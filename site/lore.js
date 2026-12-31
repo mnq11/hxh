@@ -75,34 +75,8 @@ async function loreView(id){
   if(secs.length>=3) X().spyToc();
 }
 
-/* ---- ability catalog ---- */
-async function abilities(){
-  await load(); const A=LORE.abilities; const H0=X().parseHash();
-  document.title='القدرات — مرجع هنتر × هنتر';
-  page(`<div class="crumbs"><a href="#/">الرئيسية</a> › القدرات</div><h1>كتالوج القدرات</h1>
-  <p class="lead">${A.length} قدرة لـ ${new Set(A.map(a=>a.u)).size} شخصية، مستخرجة من صفحات الشخصيات في Hunterpedia. القدرات التي لها شرح عربي معلَّمة بنقطة ذهبية. انظر أيضاً <a href="#/vows">كتالوج الشروط والقيود</a> و<a href="#/nen-type">صفحات الأنواع الستة</a>.</p>
-  <div class="filters lv-bar"><input id="aq" type="search" placeholder="ابحث باسم القدرة أو الشخصية…" aria-label="ابحث باسم القدرة أو الشخصية" value="${esc(H0.q.q||'')}" autocomplete="off">
-  <select id="at" aria-label="نوع النن"><option value="">كل الأنواع</option>${TY_ORDER.map(t=>`<option value="${t}"${t===H0.q.type?' selected':''}>${tAr(t)}</option>`).join('')}</select>
-  <label class="muted"><input type="checkbox" id="an"${H0.q.doc==='1'?' checked':''}> الموثّقة بشرح عربي فقط</label></div>
-  <p class="muted" id="ac" role="status" aria-live="polite"></p><div id="alist"></div><div class="pager" id="amore"></div>`);
-  let lim=120;
-  const draw=()=>{
-    const q=norm(document.getElementById('aq').value.trim()), t=document.getElementById('at').value, n=document.getElementById('an').checked;
-    const rs=A.filter(a=>(!t||a.ty.includes(t))&&(!n||a.note)&&(!q||norm(a.n+' '+(a.ar||'')+' '+a.u+' '+((E[a.u]&&E[a.u].ar&&E[a.u].ar.n)||'')).includes(q)));
-    document.getElementById('ac').textContent=rs.length+' قدرة';
-    const by={}; rs.forEach(a=>(by[a.u]=by[a.u]||[]).push(a));
-    const users=Object.keys(by).sort((x,y)=>importance(E[y])-importance(E[x])||x.localeCompare(y));
-    const shown=users.slice(0,lim);
-    const more=document.getElementById('amore'); more.innerHTML=users.length>lim?`<button type="button" class="btn" id="amorebtn">عرض المزيد (+${users.length-lim} شخصية)</button>`:'';
-    document.getElementById('alist').innerHTML=shown.map(u=>`<div class="box" style="margin:10px 0"><h3 style="margin-top:0"><a href="${href(u)}">${esc(title(E[u]))}</a> <span class="muted" dir="ltr" style="font-size:13px">${esc(u)}</span> ${nenTag(E[u])}</h3>
-      ${by[u].map(a=>`<div class="abil"><b${a.note?' class="doc"':''}>${esc(a.ar||a.n)} <span class="muted" dir="ltr">${a.ar?esc(a.n):''}${a.r?' · '+esc(a.r):''}</span></b> ${a.ty.map(tagT).join(' ')}${a.s?' <span class="tag">مسروقة/مستعارة</span>':''}${a.f?' <span class="tag">سابقة</span>':''}${a.note?`<p>${esc(a.note)}</p>`:''}</div>`).join('')}</div>`).join('')||'<div class="note">لا نتائج.</div>';
-  };
-  const commitA=push=>{ lim=120; draw(); X().setHash(H0.path,{q:document.getElementById('aq').value.trim(),type:document.getElementById('at').value,doc:document.getElementById('an').checked?'1':''},push); };
-  let aT=0; document.getElementById('aq').addEventListener('input',()=>{ clearTimeout(aT); aT=setTimeout(()=>commitA(false),200); });
-  ['at','an'].forEach(i=>document.getElementById(i).addEventListener('change',()=>commitA(true)));
-  document.getElementById('amore').addEventListener('click',()=>{ lim+=120; draw(); const b=document.querySelector('#alist .box:nth-child('+(lim-119)+') a'); if(b) b.focus({preventScroll:false}); });
-  draw();
-}
+/* كتالوج القدرات في abilities.js */
+const abUrl=a=>'#/abilities/'+enc(a.u)+'/'+enc(a.n);
 
 /* ---- statistics ---- */
 async function stats(){
@@ -150,89 +124,10 @@ function gallery(tab){
 }
 
 
-/* ---- Nen vows / conditions catalog ---- */
-const VCOL={trigger:'var(--emi)',time:'var(--enh)',cost:'var(--tra)',vow:'#e0523f',target:'var(--man)',tool:'var(--con)',limit:'var(--spe)',risk:'#e8812e',death:'#a85ad0'};
-async function vows(cat){
-  await load(); const V=LORE.vows, A=LORE.abilities;
-  document.title='كتالوج الشروط والقيود — مرجع هنتر × هنتر';
-  const abilityOf=(u,n)=>A.find(a=>a.u===u&&a.n===n);
-  page(`<div class="crumbs"><a href="#/">الرئيسية</a> › <a href="#/nen">نظام النن</a> › الشروط والقيود</div>
-  <h1>كتالوج الشروط والقيود والأثمان</h1>
-  <p class="lead">${V.stats.items} مدخلاً لـ ${V.stats.users} شخصية: ما يجب أن يتحقق لتعمل القدرة، وما تدفعه مقابل قوتها، وما تعجز عنه. المبدأ العام في موسوعة النن: <a href="#/nen-guide/vow">القيود والعهود</a> و<a href="#/nen-guide/conditions">الشروط</a> و<a href="#/nen-guide/risk">المخاطرة</a>.</p>
-  <div class="filters"><input id="vq" type="search" placeholder="ابحث باسم الشخصية أو القدرة أو الشرط…" aria-label="ابحث باسم الشخصية أو القدرة أو الشرط" value="${esc(X().query().q||'')}" autocomplete="off">
-  <select id="vc" aria-label="فئة الشرط أو القيد"><option value="">كل الفئات</option>${V.cats.map(c=>`<option value="${c.id}">${esc(c.ar)} (${V.stats.by_cat[c.id]||0})</option>`).join('')}</select>
-  <select id="vt" aria-label="نوع النن"><option value="">كل الأنواع</option>${TY_ORDER.map(t=>`<option value="${t}"${t===X().query().t?' selected':''}>${tAr(t)}</option>`).join('')}</select></div>
-  <div class="chips" id="vch" style="margin-bottom:10px">${V.cats.map(c=>`<a class="chip" href="#/vows/${c.id}" style="border-color:${VCOL[c.id]||'var(--muted)'}" title="${esc(c.desc)}">${esc(c.ar)}</a>`).join('')}</div>
-  <p class="muted" id="vcnt" role="status" aria-live="polite"></p><div id="vlist"></div>
-  <p class="note">الشروح بصياغة عربية مستقلة اعتماداً على أحداث المانغا ومقالات Hunterpedia. ما ورد هنا يخص القدرات الموثّقة في هذا المرجع؛ وبعضها شروطه غير معلنة في القصة فلا يظهر.</p>`);
-  const sel=document.getElementById('vc'); if(cat) sel.value=cat;
-  const draw=()=>{
-    const q=norm(document.getElementById('vq').value.trim()), c=sel.value, t=document.getElementById('vt').value;
-    const rs=V.items.filter(x=>{
-      if(c&&x.c!==c) return false;
-      if(t){ const ok=x.us.some(u=>{const a=abilityOf(u,x.n); return a&&a.ty.includes(t);}); if(!ok) return false; }
-      if(q){ const hay=x.us.map(u=>u+' '+((E[u]&&E[u].ar&&E[u].ar.n)||'')).join(' ')+' '+x.n+' '+x.t; if(!norm(hay).includes(q)) return false; }
-      return true;
-    });
-    document.getElementById('vcnt').textContent=rs.length+' مدخل';
-    document.getElementById('vlist').innerHTML=V.cats.filter(cc=>rs.some(x=>x.c===cc.id)).map(cc=>`<h2 style="border-inline-start:4px solid ${VCOL[cc.id]||'var(--muted)'};padding-inline-start:10px">${esc(cc.ar)} <span class="muted" style="font-size:14px">${rs.filter(x=>x.c===cc.id).length}</span></h2><p class="muted">${esc(cc.desc)}</p>
-      <div class="grid wide">${rs.filter(x=>x.c===cc.id).map(x=>{const a=abilityOf(x.us[0],x.n); const ar=a&&a.ar?a.ar:x.n;
-        const who=x.us.length>3?x.us.slice(0,3).map(u=>`<a href="${href(u)}">${esc(title(E[u]))}</a>`).join('، ')+` و${x.us.length-3} آخرين`:x.us.map(u=>`<a href="${href(u)}">${esc(title(E[u]))}</a>`).join('، ');
-        return `<div class="card"><b>${esc(ar)} <span class="muted" dir="ltr">${esc(x.n)}</span></b><span class="muted">${who}</span>${a?`<span class="tags">${a.ty.map(tagT).join(' ')}</span>`:''}<span>${esc(x.t)}</span></div>`;}).join('')}</div>`).join('')||'<div class="note">لا نتائج.</div>';
-  };
-  const commitV=push=>{ draw(); X().setHash('#/vows'+(sel.value?'/'+sel.value:''),{q:document.getElementById('vq').value.trim(),t:document.getElementById('vt').value},push); };
-  let vT=0; document.getElementById('vq').addEventListener('input',()=>{ clearTimeout(vT); vT=setTimeout(()=>commitV(false),200); });
-  ['vc','vt'].forEach(i=>document.getElementById(i).addEventListener('change',()=>commitV(true)));
-  document.querySelectorAll('#vch a').forEach(a=>a.addEventListener('click',ev=>{ev.preventDefault(); sel.value=a.getAttribute('href').split('/').pop(); commitV(true);}));
-  draw();
-}
+/* الشروط والقيود في vows.js */
 
 /* ---- Nen type pages ---- */
-const U=()=>window.HXH_UI;
-const WHEEL=()=>U().RING;
-const pctOf=(a,b)=>U().pct(a,b);
-const pctTxt=(a,b)=>{ if(a===b) return 'النوع الأصلي'; const p=pctOf(a,b); return p==null?'استثناء: لا يُتعلَّم جزئياً':p+'%'; };
-async function nenType(id){
-  await load(); const TP=LORE.type_pages, NT=(X().C.nen_types||{});
-  if(!id||!TP[id]){
-    document.title='أنواع النن الستة — مرجع هنتر × هنتر';
-    const chars=Object.values(X().E).filter(e=>e.ty==='character');
-    page(`<div class="crumbs"><a href="#/">الرئيسية</a> › <a href="#/nen">نظام النن</a> › أنواع النن</div><h1>أنواع النن الستة</h1>
-    <p class="lead">لكل نوع صفحة: ما يفعله، علامته في اختبار الماء، علاقته بالأنواع الأخرى على دائرة الأنواع، وأشهر شخصياته وقدراته وما يرتبط بها من شروط.</p>
-    <div class="nencards">${TY_ORDER.map(t=>{const n=NT[t]||{}; const nc=chars.filter(e=>e.nen===t).length, na=LORE.abilities.filter(a=>a.ty.includes(t)).length;
-      return `<a class="card" href="#/nen-type/${t}" style="--c:${NEN_COLOR[t]}"><b>${esc(tAr(t))} <span class="muted" dir="ltr">${t}</span></b><span class="muted">${esc(n.jp||'')}</span><p>${esc(TP[t].lead)}</p><span class="muted">${nc} شخصية · ${na} قدرة موثّقة</span></a>`;}).join('')}</div>
-    <h2>دائرة الأنواع</h2><div class="hexhero" id="hexhost"></div>
-    <p><a class="chip" href="#/nen">نظام النن</a> <a class="chip" href="#/nen-guide">موسوعة النن</a> <a class="chip" href="#/vows">الشروط والقيود</a> <a class="chip" href="#/abilities">كتالوج القدرات</a></p>`);
-    U().hexHero(document.getElementById('hexhost'),{base:'Enhancement',auto:true});
-    return;
-  }
-  const n=NT[id]||{}, tp=TP[id], i=TY_ORDER.indexOf(id);
-  document.title=tAr(id)+' — أنواع النن';
-  const chars=Object.values(X().E).filter(e=>e.ty==='character'&&e.nen===id).sort((a,b)=>importance(b)-importance(a));
-  const abs=LORE.abilities.filter(a=>a.ty.includes(id));
-  const abUsers=new Set(abs.map(a=>a.u));
-  const vw=LORE.vows.items.filter(x=>x.us.some(u=>{const a=LORE.abilities.find(z=>z.u===u&&z.n===x.n); return a&&a.ty.includes(id);}));
-  const vcat=Object.fromEntries(LORE.vows.cats.map(c=>[c.id,c.ar]));
-  const vcount={}; vw.forEach(x=>vcount[x.c]=(vcount[x.c]||0)+1);
-  const prev=TY_ORDER[i-1], next=TY_ORDER[i+1];
-  page(`<div class="crumbs"><a href="#/">الرئيسية</a> › <a href="#/nen">نظام النن</a> › <a href="#/nen-type">أنواع النن</a> › ${esc(tAr(id))}</div>
-  <h1 style="border-inline-start:6px solid ${NEN_COLOR[id]};padding-inline-start:12px">${esc(tAr(id))} <span class="muted" dir="ltr" style="font-size:20px">${id}</span></h1>
-  <p class="kicker" dir="ltr">${esc(n.jp||'')}</p><p class="lead">${esc(tp.lead)}</p>
-  <div class="box"><b>اختبار الماء:</b> ${esc(n.water||'')}</div>
-  ${tp.paras.map(p=>`<p>${esc(p)}</p>`).join('')}
-  <div class="note">${esc(tp.tip)}</div>
-  <h2>موقعه على دائرة الأنواع</h2><div class="hexhero" id="hexhost"></div>
-  <table class="kv">${WHEEL().map(t=>`<tr><th><a href="#/nen-type/${t}">${esc(tAr(t))}</a></th><td>${pctTxt(id,t)}</td></tr>`).join('')}</table>
-  <p class="muted">القاعدة كما تقدمها القصة: يتقن المرء نوعه الأصلي بنسبة 100%، والمجاورين له على الدائرة بنسبة 80%، والمقابل له بنسبة 40%، والنوعين المتبقيين بنسبة 60%؛ وتعكس النسبة سهولة التعلم وكفاءة الأداء معاً. التخصّص استثناء: لا يُتعلَّم جزئياً. وقد يميل المرء نحو نوع مجاور فيتقنه أسرع (<a href="#/nen-guide/dual">الانتماء المزدوج</a>).</p>
-  <h2>الشخصيات (${chars.length})</h2>${chips(chars.map(e=>e.id),48)}
-  <h2>القدرات الموثّقة (${abs.length}) لـ ${abUsers.size} شخصية</h2>
-  <div class="grid wide">${abs.slice(0,36).map(a=>`<div class="card"><b>${esc(a.ar||a.n)} <span class="muted" dir="ltr">${a.ar?esc(a.n):''}</span></b><span class="muted"><a href="${href(a.u)}">${esc(title(E[a.u]))}</a></span>${a.note?`<span>${esc(a.note.length>180?a.note.slice(0,180)+'…':a.note)}</span>`:''}</div>`).join('')}</div>
-  <p class="muted">${abs.length>36?`ويضم الكتالوج الكامل ${abs.length-36} قدرة أخرى من هذا النوع: <a href="#/abilities">كتالوج القدرات</a> (رشّح بالنوع).`:''}</p>
-  <h2>الشروط والقيود في قدرات هذا النوع (${vw.length})</h2>
-  <p>${Object.entries(vcount).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<a class="chip" href="#/vows/${k}">${esc(vcat[k])} ${v}</a>`).join(' ')||'<span class="muted">لا مدخلات.</span>'}</p>
-  <p style="display:flex;justify-content:space-between;margin-top:20px">${prev?`<a href="#/nen-type/${prev}">→ ${esc(tAr(prev))}</a>`:'<span></span>'}${next?`<a href="#/nen-type/${next}">${esc(tAr(next))} ←</a>`:''}</p>`);
-  U().hexHero(document.getElementById('hexhost'),{base:id,auto:false});
-}
+/* صفحات الأنواع في nen_types.js */
 /* ---- per-character Nen profile (shown on character pages) ---- */
 window.HXH_NENPROF=async function(e){
   await load(); const ab=LORE.abilities.filter(a=>a.u===e.id);
@@ -240,10 +135,10 @@ window.HXH_NENPROF=async function(e){
   const NT=(X().C.nen_types||{})[t]||null;
   return `<h2>ملف النن</h2><div class="box nenprof">
     ${t?`<p><b>نوع النن:</b> <a href="#/nen">${tAr(t)}</a> <span class="muted" dir="ltr">${esc(t)}</span>${NT?` — <span class="muted">${esc(NT.desc)}</span>`:''}</p>`:'<p class="muted">نوع النن غير مذكور في القصة لهذه الشخصية.</p>'}
-    ${ab.length?`<h3>القدرات الموثّقة (${ab.length})</h3>`+ab.map(a=>`<div class="abil"><b${a.note?' class="doc"':''}>${esc(a.ar||a.n)} <span class="muted" dir="ltr">${a.ar?esc(a.n):''}${a.r?' · '+esc(a.r):''}</span></b> ${a.ty.map(tagT).join(' ')}${a.s?' <span class="tag">مسروقة/مستعارة</span>':''}${a.f?' <span class="tag">سابقة</span>':''}${a.note?`<p>${esc(a.note)}</p>`:''}</div>`).join(''):'<p class="muted">لا قدرات هاتسو موثّقة لهذه الشخصية في السجل بعد.</p>'}
+    ${ab.length?`<h3>القدرات الموثّقة (${ab.length})</h3>`+ab.map(a=>`<div class="abil"><b${a.note?' class="doc"':''}><a href="${abUrl(a)}">${esc(a.ar||a.n)}</a> <span class="muted" dir="ltr">${a.ar?esc(a.n):''}${a.r?' · '+esc(a.r):''}</span></b> ${a.ty.map(tagT).join(' ')}${a.s?' <span class="tag">مسروقة/مستعارة</span>':''}${a.f?' <span class="tag">سابقة</span>':''}${a.note?`<p>${esc(a.note)}</p>`:''}</div>`).join(''):'<p class="muted">لا قدرات هاتسو موثّقة لهذه الشخصية في السجل بعد.</p>'}
     <p class="muted" style="font-size:13px"><a href="#/abilities">كتالوج القدرات</a> · <a href="#/nen-guide">موسوعة النن</a> · <a href="#/vows">الشروط والقيود</a></p></div>`;
 };
 
-window.EXTRA={'nen-guide':nenGuide,lore:loreView,abilities:abilities,stats:stats,gallery:gallery,vows:vows,'nen-type':nenType};
+window.EXTRA={'nen-guide':nenGuide,lore:loreView,stats:stats,gallery:gallery};
 window.addEventListener('load',()=>{ /* prefetch */ setTimeout(()=>{ load().catch(()=>{}); },1500); });
 })();

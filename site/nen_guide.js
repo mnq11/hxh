@@ -23,8 +23,8 @@ function ctlHtml(sc){ return sc.ctl.map((c,i)=>{ const S=sc.S, hid=c.when&&!c.wh
   if(c.t==='btn') return `<div class="ng-c ng-cb" data-i="${i}"${hid}><button type="button" class="btn${c.p?' primary':''}" data-b="1">${esc(c.l)}</button></div>`; return ''; }).join(''); }
 
 /* ───── تشغيل المشهد ───── */
-function mount(root,e){
-  const E=EX()[e.id]; if(!E||!window.NEN_SCENES[E.sc]) return; const sc=window.NEN_SCENES[E.sc](E), S=sc.S, me=++run; const $=q=>root.querySelector(q), stage=$('.ng-stage'), ctl=$('.ng-ctl'), cv=$('canvas'), dom=$('.ng-dom'), say=$('.ng-say'), met=$('.ng-met'), L=E.l||[];
+function mount(root,e,E0,sc0){
+  const E=E0||EX()[e.id]; if(!E||!sc0&&!window.NEN_SCENES[E.sc]) return; const sc=sc0||window.NEN_SCENES[E.sc](E), S=sc.S, me=++run; const $=q=>root.querySelector(q), stage=$('.ng-stage'), ctl=$('.ng-ctl'), cv=$('canvas'), dom=$('.ng-dom'), say=$('.ng-say'), met=$('.ng-met'), L=E.l||[];
   const k={ps:{},acc:{},t:0,dt:0}; cv.hidden=!!sc.html; dom.hidden=!sc.html; let lastSay='', lastMet='', vis=true, raf=0, last=0, touched=false, pick=-1;
   const fit=()=>{ if(sc.html) return; const w=stage.clientWidth, h=Math.round(Math.max(270,Math.min(400,w*.5))); k.r=Math.min(2,window.devicePixelRatio||1); k.W=w; k.H=h; cv.width=Math.round(w*k.r); cv.height=Math.round(h*k.r); cv.style.height=h+'px'; k.c=cv.getContext('2d'); k.fy=h*.93; k.h=h*.78; };
   /* الجملة التي تصف الحالة الآن */
@@ -36,12 +36,12 @@ function mount(root,e){
   const set=(p,v,q)=>{ if(sc.guard&&sc.guard(S,p)) return; S[p]=v; if(sc.on) sc.on(S,p); touched=true; if(!q) sync(); };
   const frame=()=>{ k.c.setTransform(k.r,0,0,k.r,0,0); k.c.clearRect(0,0,k.W,k.H); sc.draw(k,S); };
   const still=()=>{ if(sc.html||!k.c) return; k.dt=.04; for(let i=0;i<45;i++){ k.t+=.04; frame(); } info(); };
-  const loop=t=>{ if(me!==run||!root.isConnected) return; raf=requestAnimationFrame(loop); if(!vis||D.hidden){ last=0; return; } k.dt=last?Math.min(.05,(t-last)/1000):.016; last=t; k.t+=k.dt; frame(); if(sc.live||sc.meters) info(); };
+  const loop=t=>{ if(me!==run||!root.isConnected) return; raf=requestAnimationFrame(loop); if(!vis||D.hidden){ last=0; return; } k.dt=last?Math.min(.05,(t-last)/1000):.016; last=t; k.t+=k.dt; if(sc.tick&&sc.tick(k,S)){ touched=true; sync(); } frame(); if(sc.live||sc.meters) info(); };
   ctl.innerHTML=ctlHtml(sc);
   ctl.addEventListener('click',ev=>{ const w=ev.target.closest('.ng-c'); if(!w) return; const c=sc.ctl[+w.dataset.i], b=ev.target.closest('button'); if(!b) return; if(c.t==='seg') set(c.k,b.dataset.v); else if(c.t==='checks') set(b.dataset.v,S[b.dataset.v]?0:1); else if(c.t==='steps') set(c.k,b.dataset.j!==undefined?+b.dataset.j:Math.max(0,Math.min(val(c.n,S)-1,S[c.k]+ +b.dataset.d))); else if(c.t==='btn'){ touched=true; sc.act(S,c.k); sync(); } });
   ctl.addEventListener('input',ev=>{ const w=ev.target.closest('.ng-c'); if(w&&ev.target.type==='range') set(sc.ctl[+w.dataset.i].k,+ev.target.value); });
   dom.addEventListener('click',ev=>{ if(sc.click){ sc.click(S,ev.target); touched=true; sync(); } });
-  $('.ng-text').addEventListener('click',ev=>{ const b=ev.target.closest('.ng-s'); if(!b) return; const ids=b.dataset.l.split(',').map(Number); let i=ids[0]; if(ids.length>1&&b.classList.contains('on')){ const n=ids.findIndex(j=>Object.keys(L[j][1]).every(p=>same(p,L[j][1][p]))); i=ids[(n+1)%ids.length]; } pick=i; const p=L[i][1]; if(sc.reset) sc.reset(S); Object.keys(p).forEach(q=>{ if(q==='game'){ sc.act(S,'game'); return; } if(E.items&&E.items.some(x=>x[0]===q)&&!b._c){ E.items.forEach(x=>S[x[0]]=0); b._c=1; } S[q]=p[q]; if(sc.on&&!['step','d','sin'].includes(q)){ const st=S.step; sc.on(S,q); if(p.step!==undefined) S.step=p.step; else if(q!=='alt') S.step=st; } }); b._c=0; Object.assign(S,Object.fromEntries(Object.entries(p).filter(([q])=>q!=='game'))); touched=true; sync(); const r=stage.getBoundingClientRect(); if(r.top<70||r.bottom>innerHeight) stage.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'center'}); });
+  $('.ng-text').addEventListener('click',ev=>{ const b=ev.target.closest('.ng-s'); if(!b) return; const ids=b.dataset.l.split(',').map(Number); let i=ids[0]; if(ids.length>1&&b.classList.contains('on')){ const n=ids.findIndex(j=>Object.keys(L[j][1]).every(p=>same(p,L[j][1][p]))); i=ids[(n+1)%ids.length]; } pick=i; S.auto=0; const p=L[i][1]; if(sc.reset) sc.reset(S); Object.keys(p).forEach(q=>{ if(q==='game'){ sc.act(S,'game'); return; } if(E.items&&E.items.some(x=>x[0]===q)&&!b._c){ E.items.forEach(x=>S[x[0]]=0); b._c=1; } S[q]=p[q]; if(sc.on&&!['step','d','sin'].includes(q)){ const st=S.step; sc.on(S,q); if(p.step!==undefined) S.step=p.step; else if(q!=='alt') S.step=st; } }); b._c=0; Object.assign(S,Object.fromEntries(Object.entries(p).filter(([q])=>q!=='game'))); touched=true; sync(); const r=stage.getBoundingClientRect(); if(r.top<70||r.bottom>innerHeight) stage.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'center'}); });
   $('.ng-text').addEventListener('keydown',ev=>{ if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList.contains('ng-s')){ ev.preventDefault(); ev.target.click(); } });
   if(!sc.html){ const pt=ev=>{ const r=cv.getBoundingClientRect(); return [ev.clientX-r.left,ev.clientY-r.top]; }; let down=false;
     cv.style.cursor=sc.point?'pointer':sc.move?'crosshair':''; if(sc.drag||sc.move) cv.style.touchAction='none';
@@ -73,5 +73,6 @@ async function view(id){
   D.querySelector('.ng').addEventListener('click',ev=>{ const a=ev.target.closest('a[data-id]'); if(!a||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.button) return; ev.preventDefault(); go(a.dataset.id,true); });
   D.getElementById('ngsel').addEventListener('change',ev=>go(ev.target.value,true)); let T=0; D.getElementById('nq').addEventListener('input',ev=>{ clearTimeout(T); T=setTimeout(()=>drawNav(ev.target.value.trim()),160); }); D.getElementById('nq').addEventListener('keydown',ev=>{ if(ev.key==='Enter'){ const a=D.querySelector('#ngnav a'); if(a) go(a.dataset.id,true); } });
 }
+window.NEN_UI={mount}; /* تستعمله صفحة القدرات أيضاً */
 window.EXTRA=window.EXTRA||{}; window.EXTRA['nen-guide']=view;
 })();

@@ -66,3 +66,12 @@ label.ng-c{flex:1 1 210px;max-width:380px}
 .ng-go{display:grid;padding:10px 16px;border:2px solid var(--edge);border-radius:var(--r);color:var(--txt);max-width:48%}.ng-go small{color:var(--muted)}.ng-go:hover{border-color:var(--accent);text-decoration:none}.ng-go.n{text-align:end}
 @media(max-width:940px){.ng{grid-template-columns:minmax(0,1fr)}.ng-nav{position:static;max-height:none}#ngnav{display:none}#ngsel{display:block;width:100%;min-height:46px;padding:8px 10px;border:2px solid var(--edge);border-radius:var(--r);background:var(--card);color:var(--txt);font:600 15.5px var(--f-ui)}.ng-find:focus-within~#ngnav,.ng-nav:has(#nq:not(:placeholder-shown)) #ngnav{display:block;max-height:46vh}.ng-pr{margin:8px 0}}
 @media(max-width:700px){.ng-read,.ng-ck{grid-template-columns:minmax(0,1fr)}.card.ng-art{padding:14px}.ng-ctl{padding:12px}.ng-text{font-size:17.5px}.ng-lr{grid-template-columns:1fr 1fr}.ng-lr>span{grid-column:1/-1}.ng-go{max-width:none;flex:1}}
+/* كتالوج القدرات */
+.ab-ty{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.ab-ty button{--tc:var(--accent);display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 16px;border:2px solid var(--edge);border-bottom:4px solid var(--tc);border-radius:var(--r);background:var(--card);color:var(--txt);font:700 15px var(--f-ui);cursor:pointer}
+.ab-ty button span{font-weight:500;font-size:13.5px;opacity:.75;font-variant-numeric:tabular-nums}
+.ab-ty button:hover{border-color:var(--tc)}.ab-ty button[aria-pressed=true]{background:var(--tc);border-color:var(--tc);color:#14111c}.ab-ty button[data-t=""][aria-pressed=true]{color:var(--accent-ink)}
+#ngnav .ab-l{margin:0}#ngnav .ab-u{display:flex;align-items:center;gap:8px;padding:10px 6px 4px;font:700 14px var(--f-ui);color:var(--muted)}#ngnav .ab-u .who-th{width:26px;height:26px;flex:none}
+#ngnav .ab-l a{display:flex;align-items:center;gap:4px}#ngnav .ab-l a i{flex:none;width:8px;height:8px;border-radius:50%}#ngnav .ab-l a i.no{border:1.5px solid var(--muted)}#ngnav .ab-l a i:last-of-type{margin-inline-end:5px}
+.ng-k .sp-c{text-decoration:none}.ab-vow{margin-top:18px;padding:12px 16px;border-inline-start:4px solid var(--accent);background:var(--accent-soft)}.ab-vow p{margin:0 0 6px}
+@media(max-width:700px){.ab-ty{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.ab-ty button{flex:none}}
