@@ -63,6 +63,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 
 http.server.ThreadingHTTPServer.allow_reuse_address = True
 http.server.ThreadingHTTPServer.daemon_threads = True
+http.server.ThreadingHTTPServer.request_queue_size = 128  # الافتراضي 5: كان يُسقط بعض ملفات الموقع حين تُطلب كلها معاً
 with http.server.ThreadingHTTPServer(("127.0.0.1", PORT), H) as s:
     url = f"http://localhost:{PORT}/site/"
     print(url)
