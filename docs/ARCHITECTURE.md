@@ -3,11 +3,16 @@
 تطبيق صفحة واحدة بلا اعتماديات (HTML/CSS/JS خالص)، بمسارات hash (`#/…`) وواجهة RTL.
 
 ## ترتيب تحميل السكربتات (`site/index.html`)
-`ui.js` → `app.js` → `lore.js` → `nen_guide_data.js` → `nen_scenes.js` → `nen_guide.js` → `ux.js` → `discover.js` → `names.js` → `reader.js` → `player.js` → `watch.js` → `dialogue.js` → `progress.js` → `marks.js` → `chapters_review.js` → `speakers.js` → `persons.js` → `persons_all.js` → `verify.js`
+`ui.js` → `app.js` → `lore.js` → `nen_guide_data.js` → `nen_scenes.js` → `nen_guide.js` → `ability_scenes.js` → `abilities_data1.js` → `abilities_data2.js` → `abilities.js` → `nen.js` → `nen_types.js` → `vows_data.js` → `vows.js` → `story_data.js` → `story.js` → `ux.js` → `discover.js` → `names.js` → `reader.js` → `player.js` → `watch.js` → `dialogue.js` → `progress.js` → `marks.js` → `chapters_review.js` → `speakers.js` → `persons.js` → `persons_all.js` → `verify.js`
 
 - `app.js`: التوجيه، تحميل `site/data/*.json`، وكائن `HXH_CTX` المشترك (`E`, `charactersIn`, `epWiki`, `epVerdict`, `chips`…).
 - `watch.js` / `dialogue.js`: مشغّل الحلقات والترجمات وفهرس الحوار وقائمة «الشخصيات في هذه الحلقة».
+- `nen_types.js`: أنواع النن (`#/nen-type` و`#/nen-type/النوع`): مهمة واحدة بستة أنواع، ولعبة «خمّن النوع»، وصفحة لكل نوع نصها مربوط بلوح قصصي. بعد أي تعديل على نصوص الأنواع أو الألواح شغّل `node scripts/check_nen_types.js`.
+- `vows.js` و`vows_data.js`: الشروط والقيود (`#/vows`، و`#/vows/الفئة`، و`#/vows/الفئة/الشخصية|القدرة`): لكل شرط مشهد بحالتين (يتحقق أو ينكسر)، ولعبة «هل ستعمل القدرة؟». النصوص في `content/vows_ar.py` وتصحيحاتها في `content/vows_ar2.py`. بعد أي تعديل شغّل `node scripts/check_vows.js`.
+- `story.js` و`story_data.js` و`story.css`: القصة (`#/story` و`#/story/المحطة`): خريطة خيوط الشخصيات، ومشهد لكل محطة مربوط بنصها، وأحجام الأركات، ولعبة «أيهما حدث أولاً؟». تحترم درع الحرق عبر `HXH_STORY.shield`. بعد أي تعديل شغّل `node scripts/check_story.js`.
+- `nen.js` / `nen.css`: بوابة نظام النن (`#/nen`): معمل من ثماني محطات يبني مستخدم نن واحداً (يُحفظ في `localStorage` باسم `hxh_nen_user`)، وثلاث معارك مشروحة بألواح `ability_scenes.js`، والمستخدمون حسب النوع.
 - `nen_guide.js` / `nen_guide.css`: موسوعة النن التفاعلية (`#/nen-guide/المدخل`)، مدخل واحد في كل مرة مع مشهد مربوط بجمل النص في الاتجاهين. المشاهد في `nen_scenes.js`، والخلاصات وعبارات الربط في `nen_guide_data.js`، والنص نفسه في `data/lore.json`. بعد أي تعديل على النص شغّل `node scripts/check_nen_guide.js`.
+- `abilities.js`: كتالوج القدرات التفاعلي (`#/abilities/الشخصية/القدرة`). كل قدرة لها لوح قصصي في `abilities_data1.js` و`abilities_data2.js`: سطر لكل خطوة بصيغة «عبارة من النص§ما يحدث§أفعال»، والأفعال موثقة في رأس `ability_scenes.js`. بعد أي تعديل على الشروح أو الألواح شغّل `node scripts/check_abilities.js`.
 - `player.js` / `player.css`: مشغّل الفيديو (شريط تحكم خاص، معاينة من `content/ANIME/kf`، العجلة للصوت، ملء الشاشة للإطار كاملاً حتى تبقى الترجمة). يُستخدم في المشاهدة وصفحة الحلقة وتحديد المتحدثين.
 - `persons.js` / `persons_all.js`: بصمات الشخصيات (انظر [CHARACTER_FINGERPRINTS](CHARACTER_FINGERPRINTS.md)).
 - `reader.js`: قارئ المانغا المحلي. `progress.js` / `marks.js`: التقدم والعلامات (localStorage).
