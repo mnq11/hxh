@@ -1,6 +1,7 @@
 /* بصمات الشخصيات بصرياً — الأشخاص المكتشفون في لقطات الحلقات (scripts/person_scan.py ثم person_index.py) مجمّعين بالتشابه.
    يسمّي المستخدم المجموعة مرة، فتصير لقطاتها مراجع للشخصية، ويُعاد حساب الاقتراحات في كل الحلقات المحمّلة.
-   القرارات محلية (hxh_per) وتُصدَّر ملف persons.json يوضع في content/ANIME. */
+   القرارات محلية (hxh_per) وتُصدَّر ملف persons.json يوضع في content/ANIME.
+   تحتها طبقة آلية (persons_ai.json) تملأ ما لم يسمّه الفريق، وتسمية الفريق تغلبها دائماً. */
 (function(){
 'use strict';
 /* ───── النموذج: دوال خالصة تُختبر في Node ───── */
@@ -39,14 +40,18 @@ if(typeof module!=='undefined'&&module.exports){ module.exports=M; return; }
 
 /* ───── الحالة ───── */
 const D=document, X=()=>window.HXH_CTX, W=()=>window.HXH_WATCH, LS=window.localStorage, KEY='hxh_per';
-const esc=s=>X().esc(String(s)); const F={}; let IDX=null, BASE={}, L0=null, ST={ep:0,tab:'top',n:24,sel:new Set(),open:null,cur:null,just:{}}, CAL=null, RL=[], REFS=[], PRED={}, LAST=null;
+const esc=s=>X().esc(String(s)); const F={}; let IDX=null, BASE={}, AI={}, FIX=[], L0=null, ST={ep:0,tab:'top',n:24,sel:new Set(),open:null,cur:null,just:{}}, CAL=null, RL=[], REFS=[], PRED={}, LAST=null;
 let VER=0; const pkey=(E,i)=>(E.pk||(E.pk=[]))[i]||(E.pk[i]=pkey0(E,i));
 const pkey0=(E,i)=>E.n+'|'+E.t[i].toFixed(2)+'|'+Math.round((E.b[i][0]+E.b[i][2])*50)+','+Math.round((E.b[i][1]+E.b[i][3])*50);
 function local(){ if(!L0){ try{ L0=JSON.parse(LS.getItem(KEY)||'{}')||{}; }catch(_){ L0={}; } } return L0; }
 function save(){ try{ LS.setItem(KEY,JSON.stringify(L0||{})); return true; }catch(_){ msg('تعذّر الحفظ في المتصفح: صدّر الملف الآن حتى لا تضيع التحديدات.'); return false; } }
-const get=(E,i)=>{ const k=pkey(E,i), l=local()[k]; return l!==undefined?(l||''):(BASE[k]||''); };
-function set(E,i,id){ VER++; const k=pkey(E,i), l=local(); if(id) l[k]=id; else if(BASE[k]) l[k]=0; else delete l[k]; }
-function merged(){ const m=Object.assign({},BASE), l=local(); Object.keys(l).forEach(k=>{ if(l[k]) m[k]=l[k]; else delete m[k]; }); return m; }
+const get=(E,i)=>{ const k=pkey(E,i), l=local()[k]; return l!==undefined?(l||''):BASE[k]!==undefined?BASE[k]:(AI[k]||''); };
+const isAI=(E,i)=>{ const k=pkey(E,i); return local()[k]===undefined&&BASE[k]===undefined&&!!AI[k]; };
+/* القيمة المحلية الخام: التراجع يعيدها كما كانت، فلا تصير التسمية الآلية تسمية فريق */
+const raw=(E,i)=>local()[pkey(E,i)]; function setRaw(E,i,v){ VER++; const k=pkey(E,i), l=local(); if(v===undefined) delete l[k]; else l[k]=v; }
+function set(E,i,id){ VER++; const k=pkey(E,i), l=local(); if(id) l[k]=id; else if(BASE[k]||AI[k]) l[k]=0; else delete l[k]; }
+function merged(){ const m=Object.assign({},BASE), l=local(); Object.keys(l).forEach(k=>{ if(l[k]) m[k]=l[k]; else if(AI[k]) m[k]=''; else delete m[k]; }); return m; }   // تسميات الفريق وحدها، و'' = أزال الفريق اسماً آلياً
+const nMine=()=>Object.values(merged()).filter(Boolean).length;
 const nameOf=id=>SP[id]||(X().E[id]?X().title(X().E[id]):id);
 const wk=n=>{ const c=X(), o=Object.assign({},(c.epWiki&&c.epWiki(n))||{}), v=(c.epVerdict&&c.epVerdict(n))||{}; Object.keys(v).forEach(id=>{ if(v[id]==='yes') o[id]=Math.max(3,o[id]||0); if(v[id]==='no') delete o[id]; }); return o; };
 const face=id=>{ const e=X().E[id], t=e?X().thumb(e,'who-img'):''; return t?`<span class="who-th">${t}</span>`:''; };
@@ -79,8 +84,8 @@ function card(E,g){
   if(J&&(!g.todo.length||ST.tab==='rev')&&ST.cur!==g.k) return `<li class="pr-g just" data-k="${g.k}"><span class="pr-ok" aria-hidden="true">✓</span>${face(J.id)}<b>${esc(nameOf(J.id))}</b><span class="muted">${shots(J.list.length)}</span><button type="button" class="btn" data-a="undo">تراجع</button></li>`;
   const rv=ST.tab==='rev'?REV[g.k]:null; const p=rv?null:PRED[g.k], act=ST.cur===g.k, open=ST.open===g.k, src=rv?rv.m:ST.tab==='done'?g.all.filter(i=>get(E,i)):(g.todo.length?g.todo:g.all), ok=hint(p);
   const ty=src.length>=6?typical(E,src).map(z=>z[0]):[], odd=new Set(ty.slice(-2)), show=open?src.filter(i=>!odd.has(i)).concat([...odd]):(odd.size?spread(ty.slice(0,-2),6).concat([...odd]):spread(src,8));
-  const sel=[...ST.sel].filter(i=>E.k[i]===g.k), named={}; g.all.forEach(i=>{ const id=get(E,i); if(id) named[id]=(named[id]||0)+1; });
-  const done=Object.keys(named).map(id=>`<button type="button" class="sp-w" data-a="unset" data-id="${esc(id)}" title="امسح هذا الاسم من المجموعة">${esc(nameOf(id))} (${named[id]}) ✕</button>`).join('');
+  const sel=[...ST.sel].filter(i=>E.k[i]===g.k), named={}, auto={}; g.all.forEach(i=>{ const id=get(E,i); if(id){ named[id]=(named[id]||0)+1; if(isAI(E,i)) auto[id]=1; } });
+  const done=Object.keys(named).map(id=>`<button type="button" class="sp-w" data-a="unset" data-id="${esc(id)}" title="امسح هذا الاسم من المجموعة">${esc(nameOf(id))} (${named[id]})${auto[id]?' <small>آلي</small>':''} ✕</button>`).join('');
   const ims=`<div class="pr-ims${sel.length?' has-sel':''}">${show.map(i=>{ const id=get(E,i), on=ST.sel.has(i); return `<button type="button" class="pr-i${on?' on':''}${odd.has(i)?' odd':''}" data-a="pick" data-i="${i}" aria-pressed="${on}" title="${odd.has(i)?'الأبعد شبهاً في المجموعة: تأكد أنها للشخص نفسه. ':''}اضغط لتحديدها وحدها" aria-label="لقطة عند ${W().fmt(E.t[i])}${id?' — '+esc(nameOf(id)):''}">${crop(E,i,act?132:84)}${odd.has(i)&&!on&&act?'<span class="pr-od">تأكد منها</span>':''}</button>`; }).join('')}${src.length>show.length?`<button type="button" class="btn" data-a="open">كل اللقطات (${src.length})</button>`:''}</div>`;
   const count=g.todo.length&&g.todo.length!==g.all.length?`${shots(g.todo.length)} بلا اسم من ${g.all.length}`:shots(g.all.length);
   if(!act&&rv) return `<li class="pr-g" data-k="${g.k}"><div class="pr-h"><b>${shots(rv.m.length)}</b><span class="pr-new">سمّيته ${esc(nameOf(rv.id))}، ويشبه ${esc(nameOf(rv.pr))}</span><button type="button" class="btn pr-go" data-a="cur">راجعها</button></div>${ims}</li>`;
@@ -122,7 +127,7 @@ function draw(){
     <p class="sp-vm" role="status">${calTxt()}</p>
     ${lib?libHtml():`<ol class="pr-list" id="pr-list">${L.slice(0,ST.n).map(g=>card(E,g)).join('')||empty(E,done===tot,nR)}</ol>${L.length>ST.n?`<p><button class="btn" type="button" id="pr-more">المزيد (${L.length-ST.n})</button></p>`:''}`}
     <h2>ملف البصمات</h2><p class="muted">صدّر ثم ضع الملف باسم <code dir="ltr">persons.json</code> في <code dir="ltr">content/ANIME</code>، فيقرؤه الموقع لكل الفريق.</p>
-    <p class="cr-tools"><button class="btn" id="pr-exp" type="button">تصدير البصمات (${Object.keys(merged()).length})</button><label class="btn" for="pr-imp">استيراد ملف زميل<input id="pr-imp" type="file" accept="application/json,.json" hidden></label><span class="muted" id="pr-msg" role="status"></span></p></section>`);
+    <p class="cr-tools"><button class="btn" id="pr-exp" type="button">تصدير البصمات (${nMine()})</button><label class="btn" for="pr-imp">استيراد ملف زميل<input id="pr-imp" type="file" accept="application/json,.json" hidden></label><span class="muted" id="pr-msg" role="status"></span></p></section>`);
   wire();
 }
 function redraw(t){ const y=scrollY; draw(); scrollTo(0,y); if(t) msg(t); }
@@ -137,11 +142,11 @@ function bar(){ const E=F[ST.ep], d=E.N-groups(E).reduce((a,x)=>a+x.todo.length,
 const pgHtml=(d,n)=>`<b>${d}</b> من ${n} لقطة مسمّاة (${Math.round(100*d/n)}٪)<span class="sp-bar"><i style="width:${100*d/n}%"></i></span>`;
 let LOCK=0;
 function assign(k,id){ if(performance.now()<LOCK) return; const E=F[ST.ep], g=groups(E)[k], sel=[...ST.sel].filter(i=>E.k[i]===k), rv=ST.tab==='rev'&&REV[k], T=sel.length?sel:rv?rv.m:(g.todo.length?g.todo:g.all); if(!T.length) return; LOCK=performance.now()+700;   // الصفحة تنتقل بعد التسمية، فتُهمل الضغطة الثانية السريعة حتى لا تسمّي المجموعة التالية
-  ST.just[k]={id,list:T.map(i=>[i,get(E,i)])}; T.forEach(i=>set(E,i,id)); sel.forEach(i=>ST.sel.delete(i)); if(!save()) return; if(id[0]!=='#') LAST=id; bar(); const left=rv?0:groups(E)[k].todo.length; if(rv) rv.done=1;
+  ST.just[k]={id,list:T.map(i=>[i,raw(E,i)])}; T.forEach(i=>set(E,i,id)); sel.forEach(i=>ST.sel.delete(i)); if(!save()) return; if(id[0]!=='#') LAST=id; bar(); const left=rv?0:groups(E)[k].todo.length; if(rv) rv.done=1;
   if(rv){ rv.done=1; compute(); const nw={}; review(E).forEach(o=>{ if(!nw[o.k]) nw[o.k]=o; }); D.querySelectorAll('#pr-list .pr-g:not(.just)').forEach(l=>{ const j=+l.dataset.k; if(j===k||(REV[j]&&REV[j].done)) return; if(!nw[j]){ delete REV[j]; l.remove(); } else { REV[j]=nw[j]; after(j); } }); const v=D.querySelector('.per .sp-vm'); if(v) v.textContent=calTxt(); }
   else if(++SINCE>=4){ SINCE=0; compute(); D.querySelectorAll('#pr-list .pr-g:not(.just)').forEach(l=>{ if(+l.dataset.k!==k) after(+l.dataset.k); }); const v=D.querySelector('.per .sp-vm'); if(v) v.textContent=calTxt(); }
   if(left){ after(k); msg(`${nameOf(id)}: ${shots(T.length)}. بقي ${shots(left)} في هذه المجموعة.`); } else { msg(`${nameOf(id)}: ${shots(T.length)} ✓`); next(k); } }
-function undo(k){ const J=ST.just[k]; if(!J) return; const E=F[ST.ep]; J.list.forEach(([i,o])=>set(E,i,o)); delete ST.just[k]; if(REV[k]) delete REV[k].done; LOCK=0; save(); bar(); setCur(k,true); }
+function undo(k){ const J=ST.just[k]; if(!J) return; const E=F[ST.ep]; J.list.forEach(([i,o])=>setRaw(E,i,o)); delete ST.just[k]; if(REV[k]) delete REV[k].done; LOCK=0; save(); bar(); setCur(k,true); }
 function onKey(ev){ if(!D.querySelector('.per')){ D.removeEventListener('keydown',onKey); return; } if(ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)||ST.cur===null||ST.tab==='lib') return;
   if(/^[1-8]$/.test(ev.key)){ const E=F[ST.ep], id=namesFor(E,groups(E)[ST.cur])[+ev.key-1]; if(id){ ev.preventDefault(); assign(ST.cur,id); } } else if(ev.key==='Escape'&&ST.sel.size){ ST.sel.clear(); after(ST.cur); } }
 function doExport(){ const m=merged(), o={}; Object.keys(m).forEach(k=>{ const x=k.indexOf('|'); (o[k.slice(0,x)]=o[k.slice(0,x)]||{})[k.slice(x+1)]=m[k]; });
@@ -165,15 +170,16 @@ function wire(){ const R=D.querySelector('.per'), on=(s,ev,f)=>{ const e=R.query
   on('#pr-list','input',ev=>{ if(!ev.target.classList.contains('pr-q')) return; const q=X().norm(ev.target.value), box=ev.target.parentNode.querySelector('.pr-res'); if(!q||q.length<2){ box.innerHTML=''; return; }
     const rs=X().searchHits(q,30).filter(e=>e.ty==='character').slice(0,6); box.innerHTML=rs.length?rs.map(e=>`<button type="button" class="nr-ent" data-a="name" data-id="${esc(e.id)}"><span class="who-th">${X().thumb(e,'who-img')}</span><span class="nr-en"><b>${esc(X().title(e))}</b><small class="muted">${esc(e.id)}</small></span></button>`).join(''):'<span class="muted">لا نتائج.</span>'; });
   on('#pr-exp','click',doExport);
-  on('#pr-imp','change',async ev=>{ const f=ev.target.files[0]; if(!f) return; try{ const j=JSON.parse(await f.text()), l=local(); let c=0; Object.keys(j.episodes).forEach(n=>Object.keys(j.episodes[n]).forEach(k=>{ const id=j.episodes[n][k]; if(/^\d+$/.test(n)&&/^\d+\.\d\d\|\d+,\d+$/.test(k)&&(SP[id]||X().E[id])){ l[n+'|'+k]=id; c++; } })); save(); await loadLabelled(); redraw('دُمجت '+c+' لقطة.'); }catch(_){ msg('الملف ليس ملف بصمات صالحاً.'); } });
+  on('#pr-imp','change',async ev=>{ const f=ev.target.files[0]; if(!f) return; try{ const j=JSON.parse(await f.text()), l=local(); let c=0; Object.keys(j.episodes).forEach(n=>Object.keys(j.episodes[n]).forEach(k=>{ const id=j.episodes[n][k]; if(/^\d+$/.test(n)&&/^\d+\.\d\d\|\d+,\d+$/.test(k)&&(id===''||SP[id]||X().E[id])){ l[n+'|'+k]=id||0; c++; } })); save(); await loadLabelled(); redraw('دُمجت '+c+' لقطة.'); }catch(_){ msg('الملف ليس ملف بصمات صالحاً.'); } });
 }
 async function view(a){
   const ctx=X(), w=W(); await w.load(); ctx.page('<section class="watch per"><h1>بصمات الشخصيات</h1><p class="muted">تُحمَّل البصمات…</p></section>');
   try{ const r=await fetch(w.url('pidx/index.json'),{cache:'no-cache'}); if(!r.ok) throw 0; IDX=await r.json(); }catch(_){ ctx.page('<section class="watch per"><h1>بصمات الشخصيات</h1><div class="w-empty"><h2>لم تُمسح أي حلقة بعد</h2><p>شغّل من جذر المشروع بالترتيب:</p><p><code dir="ltr">python scripts/kf_extract.py</code><br><code dir="ltr">python scripts/person_scan.py 1e9</code><br><code dir="ltr">python scripts/person_index.py</code></p></div></section>'); return; }
   try{ const r=await fetch(w.url('persons.json'),{cache:'no-cache'}); if(r.ok){ const j=await r.json(); BASE={}; Object.keys(j.episodes||{}).forEach(n=>Object.keys(j.episodes[n]).forEach(k=>{ BASE[n+'|'+k]=j.episodes[n][k]; })); } }catch(_){}
+  try{ const r=await fetch(w.url('persons_ai.json'),{cache:'no-cache'}); if(r.ok){ const j=await r.json(); AI={}; FIX=j.review||[]; Object.keys(j.episodes||{}).forEach(n=>Object.keys(j.episodes[n]).forEach(k=>{ AI[n+'|'+k]=j.episodes[n][k]; })); } }catch(_){}
   if(window.HXH_PER_ALL&&(a==='all'||(!a&&new Set(Object.keys(merged()).map(k=>k.slice(0,k.indexOf('|')))).size>1))){ return window.HXH_PER_ALL.view(); }
   const want=parseInt(a,10), nums=IDX.eps.map(e=>e.n), prev=ST.ep; ST.ep=nums.includes(want)?want:(nums.includes(ST.ep)?ST.ep:nums[0]); if(prev!==ST.ep){ ST.n=24; ST.sel.clear(); ST.open=null; ST.cur=null; } D.addEventListener('keydown',onKey);
   await loadEp(ST.ep); await loadLabelled(); SINCE=0; draw();
 }
-window.HXH_PER={M,merged,F,loadEp,get,set,save,wk,crop,face,nameOf,esc,shots,cnt,doExport,epOpts,pkey,IDX:()=>IDX,ver:()=>VER,url:p=>W().url(p),fmt:t=>W().fmt(t),reset:()=>{ L0=null; }}; window.EXTRA=window.EXTRA||{}; window.EXTRA.persons=view;
+window.HXH_PER={M,merged,nMine,isAI,raw,setRaw,fix:()=>FIX,okKey:KEY+'_ok',okRev,F,loadEp,get,set,save,wk,crop,face,nameOf,esc,shots,cnt,doExport,epOpts,pkey,IDX:()=>IDX,ver:()=>VER,url:p=>W().url(p),fmt:t=>W().fmt(t),reset:()=>{ L0=null; }}; window.EXTRA=window.EXTRA||{}; window.EXTRA.persons=view;
 })();

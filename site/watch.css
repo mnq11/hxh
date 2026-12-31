@@ -437,6 +437,11 @@ button.pr-i:hover{border-color:var(--edge)}
 .pa-t.out{border-color:#e5484d}
 .pa-t.out .pr-im{opacity:.22}
 .pa-t.out::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;font:700 44px var(--f-ui);color:#e5484d}
+.pa-t:has(.pa-fx){flex-wrap:wrap;max-width:190px}
+.pa-fx{flex:1 0 100%;display:flex;flex-direction:column;font:600 13px/1.5 var(--f-ui);padding:2px 5px;color:var(--txt);text-align:start}
+.pa-fx s{opacity:.65;font-weight:500}
+.pa-t.out .pa-fx b{opacity:.4}
+.pa-t:has(.pa-fx) .pa-b{bottom:auto;top:5px}
 .pa-act{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;position:sticky;bottom:0;padding:12px 0;background:var(--card)}
 .pa-act .btn.primary{font-size:18px;padding:12px 26px}
 .pa-pr{font:600 18px var(--f-ui);padding:30px 0}
