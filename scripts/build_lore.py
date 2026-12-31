@@ -3,7 +3,7 @@
 import json, sys, re, collections, importlib.util
 def load(p, n):
     s = importlib.util.spec_from_file_location(n, p); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
-N = load("content/lore_nen_ar.py", "n"); W = load("content/lore_world_ar.py", "w"); AB = dict(load("content/abilities_ar.py", "ab").AB); AB.update(load("content/abilities_ar2.py", "ab2").AB2); AB.update(load("content/abilities_ar3.py", "ab3").AB3)
+N = load("content/lore_nen_ar.py", "n"); W = load("content/lore_world_ar.py", "w"); AB = dict(load("content/abilities_ar.py", "ab").AB); AB.update(load("content/abilities_ar2.py", "ab2").AB2); AB.update(load("content/abilities_ar3.py", "ab3").AB3); AB.update(load("content/abilities_ar4.py", "ab4").AB4)
 E = json.load(open("site/data/entities.json"))
 raw = json.load(open("data/abilities_raw.json"))
 
@@ -69,10 +69,11 @@ stats = {"characters": len(chars), "nen_types": dict(nen_count), "status": dict(
          "groups": sum(1 for e in E.values() if e["ty"] == "group"), "locations": sum(1 for e in E.values() if e["ty"] == "location"),
          "items": sum(1 for e in E.values() if e["ty"] == "item"), "cards": sum(1 for e in E.values() if e["ty"] == "card"),
          "fauna": sum(1 for e in E.values() if e["ty"] == "fauna")}
-VW = load("content/vows_ar.py", "vw"); NT = load("content/nen_types_ar.py", "nt")
+VW = load("content/vows_ar.py", "vw"); VX = load("content/vows_ar2.py", "vx").VFIX; NT = load("content/nen_types_ar.py", "nt")
 ent_ok = {k for k in E}
 vows = {"cats": [{"id": a, "ar": b, "desc": c} for a, b, c in VW.CATS],
         "items": [x for x in VW.V if all(u in ent_ok for u in x["us"])]}
+for x in vows["items"]: x["t"] = VX.get(x["us"][0] + "||" + x["n"], x["t"])
 assert len(vows["items"]) == len(VW.V), "vows with missing users"
 vows["stats"] = {"items": len(vows["items"]), "users": len({u for x in vows["items"] for u in x["us"]}), "by_cat": dict(collections.Counter(x["c"] for x in vows["items"]))}
 json.dump({"nen": nen, "world": world, "abilities": out, "types_ar": types_ar, "stats": stats, "vows": vows, "type_pages": NT.TYPES}, open("site/data/lore.json", "w"), ensure_ascii=False, separators=(",", ":"))
