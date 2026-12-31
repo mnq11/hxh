@@ -43,6 +43,7 @@ site/pages/
 content/ANIME/*
 !content/ANIME/speakers.json
 !content/ANIME/persons.json
+!content/ANIME/persons_ai.json
 !content/ANIME/chapter_map.json
 !content/ANIME/manifest.json
 !content/ANIME/glossary.json
