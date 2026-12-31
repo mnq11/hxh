@@ -29,10 +29,14 @@ window.HXH_SPK={load,get,getB:(n,t)=>get(n,t,1),set:setSp,name,merged,SPECIAL};
 
 /* دقة الصوت لكل متحدث (ترك-واحد-خارجاً على تحديداتك) وأكثر التباسين */
 function perHtml(){
-  const P=VS&&VS.per2; if(!P||!Object.keys(P.per).length) return '';
-  const rows=Object.keys(P.per).sort((a,b)=>P.per[b].n-P.per[a].n).map(id=>{ const o=P.per[id]; return `<li><b>${esc(name(id))}</b> ${o.h}/${o.n} <small class="muted">(${Math.round(o.h/o.n*100)}٪)</small></li>`; }).join('');
-  const cf=P.conf.length?`<p class="muted relnote">أكثر التباس: ${P.conf.map(c=>`${esc(name(c.a))} يُخطَأ فيه بـ${esc(name(c.b))} (${c.c})`).join('، ')}. أصوات متقاربة، فالمقارنة وحدها لا تكفي بينهما.</p>`:'';
-  return `<details class="sp-per"><summary>دقة مقارنة الصوت لكل متحدث على تحديداتك</summary><ul class="sp-perl">${rows}</ul>${cf}</details>`;
+  const P=VS&&VS.per2, Q=VS&&VS.per3; if(!(P&&Object.keys(P.per).length)&&!(Q&&Object.keys(Q.per).length)) return '';
+  const pp=P?P.per:{}, qq=Q?Q.per:{}, ids=Array.from(new Set(Object.keys(pp).concat(Object.keys(qq)))).sort((a,b)=>((pp[b]||qq[b]).n)-((pp[a]||qq[a]).n));
+  const pc=o=>o?`${o.h}/${o.n} <small class="muted">(${Math.round(o.h/o.n*100)}٪)</small>`:'<small class="muted">—</small>';
+  const rows=ids.map(id=>`<li><b>${esc(name(id))}</b> ${Q?`<span class="sp-pm" title="الصوت مع صورة الشخصية وشخصيات الحلقة، وهي التي تُبنى عليها الاقتراحات">${pc(qq[id])}</span>`:''}${P?` <span class="sp-pv" title="مقارنة الصوت وحدها">· صوت فقط ${pc(pp[id])}</span>`:''}</li>`).join('');
+  const cfOf=X_=>X_&&X_.conf&&X_.conf.length?X_.conf.map(c=>`${esc(name(c.a))} يُخطَأ فيه بـ${esc(name(c.b))} (${c.c})`).join('، '):'';
+  const cf=cfOf(Q||P)?`<p class="muted relnote">أكثر التباس${Q?' (بعد إضافة الصورة والويكي)':''}: ${cfOf(Q||P)}. أصوات متقاربة، فالمقارنة وحدها لا تكفي بينهما.</p>`:'';
+  const note=Q?'<p class="muted relnote">الرقم الأول: الصوت مع الصورة وشخصيات الحلقة (تقسيم 5 طيّات على تحديداتك)، وهو ما تبني عليه الاقتراحات. «صوت فقط»: مقارنة الصوت وحدها.</p>':'';
+  return `<details class="sp-per"><summary>دقة التعرف لكل متحدث على تحديداتك</summary>${note}<ul class="sp-perl">${rows}</ul>${cf}</details>`;
 }
 /* حلقات مقترحة للمعايرة: قصيرة نسبياً وتكثر فيها الشخصيات المتكررة، فتُدرَّب بصمة كل منها على عدة أسطر */
 let CALIB=null;
@@ -282,17 +286,18 @@ function voicePlanL(rows){
   for(let f=0;f<F;f++){ const tr=R.filter((_,i)=>i%F!==f), te=R.filter((_,i)=>i%F===f); const M=ldaFit(tr); if(!M) continue;
     te.forEach(r=>{ const p=lpredict(M,r.v,r.n,r.t,wkOf(r.n)); L.push({p:p.p,hit:p.id===r.id,id:r.id,pr:p.id}); }); }
   L.sort((a,b)=>b.p-a.p);
-  const PS={}; L.forEach(x=>{ const o=PS[x.id]||(PS[x.id]={n:0,h:0}); o.n++; if(x.hit) o.h++; });
+  const PS={}, CF3={}; L.forEach(x=>{ const o=PS[x.id]||(PS[x.id]={n:0,h:0}); o.n++; if(x.hit) o.h++; else { const k=x.id+'>'+x.pr; CF3[k]=(CF3[k]||0)+1; } });
+  const per3={per:PS,conf:Object.keys(CF3).sort((a,b)=>CF3[b]-CF3[a]).slice(0,2).map(k=>{ const [a,b]=k.split('>'); return {a,b,c:CF3[k]}; })};
   let thr=null, prec=0, cnt=0, hit=0; for(let k=0;k<L.length;k++){ hit+=L[k].hit?1:0; const n=k+1, p=hit/n; if(n>=8&&p>=0.9){ thr=L[k].p; prec=p; cnt=n; } }
-  if(thr===null) return {state:'weak',n:R.length};
+  if(thr===null) return {state:'weak',n:R.length,per3};
   const okId=id=>{ if(id==='OTHER'||id[0]==='#') return false; const o=PS[id]; return !!o&&o.n>=4&&o.h/o.n>=0.9; };
   const M=ldaFit(R); if(!M) return {state:'weak',n:R.length}; const wk=wkOf(ST.ep); const sug={};
   const unc=[]; rows.forEach((r,i)=>{ if(g(r)) return; const v=V2[ST.ep]&&V2[ST.ep].get(sk(r)); if(!v||!hasFace(ST.ep,tk(r.t))) return; const p=lpredict(M,v,ST.ep,tk(r.t),wk); if(p.img&&p.p>=thr&&okId(p.id)) sug[sk(r)]=p.id; else if(!r.dash&&r.x.length>=8&&!SUG[sk(r)]) unc.push({i,m:p.p-p.p2}); });
   unc.sort((a,b)=>a.m-b.m);
-  return {state:'ok',thr,prec,cnt,sug,n:R.length,lda:true,unc:unc.map(u=>u.i)};
+  return {state:'ok',thr,prec,cnt,sug,n:R.length,lda:true,per3,unc:unc.map(u=>u.i)};
 }
 function voicePlan(rows){
-  VS=null; if(V2[ST.ep]){ voicePlan2(rows); VC=null; EPR[ST.ep]=null; try{ VC=voicePlanL(rows); }catch(e){ console.warn('lda',e); try{ VC=voicePlanX(rows); }catch(e1){ console.warn('ctx',e1); try{ VC=voicePlanC(rows); }catch(e2){ console.warn('face',e2); } } } if(VS&&VS.state==='ok'&&VC&&VC.state==='ok'){ const base=VS.sug||{}; VS.sug=Object.assign({},base,VC.sug); VS.face=new Set(Object.keys(VC.sug)); VS.fprec=VC.prec; VS.fcnt=VC.cnt; VS.fadd=Object.keys(VC.sug).filter(k=>!base[k]).length; VS.unc=VC.unc||null; } else if(VS&&VS.state!=='ok'&&VC&&VC.state==='ok'){ VS={state:'ok',per2:VS.per2,thr:VS.thr,prec:VC.prec,cnt:VC.cnt,acc:VS.acc,sug:VC.sug,n:VC.n,v2:true,face:new Set(Object.keys(VC.sug)),fprec:VC.prec,fcnt:VC.cnt,fadd:Object.keys(VC.sug).length,faceOnly:true,unc:VC.unc||null}; } return; } if(!VOICE) return;
+  VS=null; if(V2[ST.ep]){ voicePlan2(rows); VC=null; EPR[ST.ep]=null; try{ VC=voicePlanL(rows); }catch(e){ console.warn('lda',e); try{ VC=voicePlanX(rows); }catch(e1){ console.warn('ctx',e1); try{ VC=voicePlanC(rows); }catch(e2){ console.warn('face',e2); } } } if(VS&&VC&&VC.per3&&VC.state!=='ok') VS.per3=VC.per3; if(VS&&VS.state==='ok'&&VC&&VC.state==='ok'){ const base=VS.sug||{}; VS.sug=Object.assign({},base,VC.sug); VS.face=new Set(Object.keys(VC.sug)); VS.fprec=VC.prec; VS.fcnt=VC.cnt; VS.fadd=Object.keys(VC.sug).filter(k=>!base[k]).length; VS.unc=VC.unc||null; VS.per3=VC.per3||null; } else if(VS&&VS.state!=='ok'&&VC&&VC.state==='ok'){ VS={state:'ok',per2:VS.per2,thr:VS.thr,prec:VC.prec,cnt:VC.cnt,acc:VS.acc,sug:VC.sug,n:VC.n,v2:true,face:new Set(Object.keys(VC.sug)),fprec:VC.prec,fcnt:VC.cnt,fadd:Object.keys(VC.sug).length,faceOnly:true,per3:VC.per3||null,unc:VC.unc||null}; } return; } if(!VOICE) return;
   const refs=[]; rows.forEach(r=>{ if(r.dash) return; const id=g(r); if(!id||id==='#n'||id==='#crowd'||id==='#unk') return; const i=VOICE.idx[tk(r.t)]; if(i!==undefined) refs.push({i,id,z:VOICE.z[i]}); });
   const per={}; refs.forEach(r=>{ per[r.id]=(per[r.id]||0)+1; }); const ok=Object.keys(per).filter(k=>per[k]>=3);
   const R=refs.filter(r=>ok.includes(r.id));
@@ -334,9 +339,10 @@ function chipHtml(id,i){
   const ctx=X(), sp=id[0]==='#'; const e=sp?null:ctx.E[id];
   return `<button type="button" class="sp-c${ST.armed===id&&!(ST.listen&&ST.v)?' on':''}" data-id="${esc(id)}" aria-pressed="${ST.armed===id&&!(ST.listen&&ST.v)}" title="${(CASTSRC[id]==='wiki'?'ضمن شخصيات الحلقة (ملخص الويكي)؛ لم يُذكر اسمه في الحوار. ':CASTSRC[id]==='team'?'أكّد الفريق ظهورها في الحلقة. ':'')+(i<9?'مفتاح '+(i+1):'')}">${sp?'':`<span class="who-th">${ctx.thumb(e,'who-img')}</span>`}<span>${esc(name(id))}</span>${i<9?`<kbd>${i+1}</kbd>`:''}</button>`;
 }
+function sgThumb(id){ try{ if(!id||id[0]==='#') return ''; const c=X(), e=c.E[id]; const t=e?c.thumb(e,'who-img'):''; return t?`<span class="who-th sp-sth">${t}</span>`:''; }catch(_){ return ''; } }
 function rowHtml(r,i){
   const w=W(), id=g(r), vs=VS&&VS.sug&&VS.sug[sk(r)], sg=SUG[sk(r)]||vs; const kd=w.kindOf(r.n,r.t,r.x);
-  const who=id?`<button type="button" class="sp-w" data-a="clr" title="امسح التحديد">${esc(name(id))} ✕</button>`:(sg?`<button type="button" class="sp-s${SUG[sk(r)]?'':' vs'}" data-a="acc" title="${SUG[sk(r)]?'اقتراح من النص: اضغط لقبوله':(VS&&VS.face&&VS.face.has(sk(r))?'اقتراح من الصوت والصورة وشخصيات الحلقة (مُقاس على تحديداتك): اضغط لقبوله':'اقتراح من تشابه الصوت (مُقاس على تحديداتك): اضغط لقبوله')}">${SUG[sk(r)]?'اقتراح':(VS&&VS.face&&VS.face.has(sk(r))?'يشبه صوته وصورته':'يشبه صوته')}: ${esc(name(sg))} ✓</button>`:'<span class="sp-no">— غير محدد</span>');
+  const who=id?`<button type="button" class="sp-w" data-a="clr" title="امسح التحديد">${esc(name(id))} ✕</button>`:(sg?`<button type="button" class="sp-s${SUG[sk(r)]?'':' vs'}" data-a="acc" title="${SUG[sk(r)]?'اقتراح من النص: اضغط لقبوله':(VS&&VS.face&&VS.face.has(sk(r))?'اقتراح من الصوت والصورة وشخصيات الحلقة (مُقاس على تحديداتك): اضغط لقبوله':'اقتراح من تشابه الصوت (مُقاس على تحديداتك): اضغط لقبوله')}">${sgThumb(sg)}<span class="sp-sn">${SUG[sk(r)]?'اقتراح':(VS&&VS.face&&VS.face.has(sk(r))?'يشبه صوته وصورته':'يشبه صوته')}: ${esc(name(sg))} ✓</span></button>`:'<span class="sp-no">— غير محدد</span>');
   return `<li class="sp-r${id?' done':''}${kd?' k-'+kd:''}${ST.cur===i?' cur':''}" data-i="${i}" data-t="${r.t}" data-h="${r.h||0}"><span class="sp-t">${r.dash&&r.h?'<span class="sp-h2" title="النصف الثاني من سطر يتكلم فيه شخصان">↳ الثاني</span>':ST.v?`<button type="button" class="sp-p" data-a="play" title="شغّل هذا السطر في الفيديو أعلاه" aria-label="شغّل السطر عند ${w.fmt(r.t)}"><span dir="ltr">▶ ${w.fmt(r.t)}</span></button>`:`<span dir="ltr">${w.fmt(r.t)}</span>`}<a class="sp-o" href="#/watch/${r.n}/${Math.max(0,Math.floor(r.t-1))}" title="افتح في صفحة المشاهدة" aria-label="افتح في صفحة المشاهدة">↗</a></span>
     <button type="button" class="sp-x" data-a="set" dir="auto">${esc(r.x.replace(/\n/g,' ⏎ '))}</button><span class="sp-who">${who}</span></li>`;
 }
@@ -345,11 +351,13 @@ function ensureVideo(){
   const w=W(), m=w.man().episodes[ST.ep]; if(ST.v&&ST.vEp===ST.ep) return;
   if(ST.v){ try{ ST.v.pause(); }catch(_){ } ST.v=null; }
   const src=m&&(m.mp4||m.mkv); if(!src) return;
-  const v=D.createElement('video'); v.controls=true; v.preload='metadata'; v.playsInline=true; v.setAttribute('controlslist','nofullscreen'); v.setAttribute('disablepictureinpicture',''); v.src=w.url(src); v.setAttribute('aria-label','فيديو الحلقة '+ST.ep);
+  const v=D.createElement('video'); v.preload='metadata'; v.playsInline=true; v.src=w.url(src); v.setAttribute('aria-label','فيديو الحلقة '+ST.ep);
   if(m.vtt){ const tr=D.createElement('track'); tr.kind='subtitles'; tr.srclang='ar'; tr.label='العربية'; tr.src=w.url(m.vtt); tr.default=true; v.appendChild(tr); }
   v.addEventListener('timeupdate',()=>{ if(ST.stop&&v.currentTime>=ST.stop){ v.pause(); ST.stop=0; } });
   v.addEventListener('pointerdown',()=>{ ST.stop=0; });
   v.addEventListener('error',()=>{ const h=D.getElementById('sp-vh'); if(h) h.textContent='تعذّر تشغيل الفيديو: تحقّق أن ملف الحلقة موجود في content/ANIME/web.'; });
+  const box=D.createElement('div'); box.className='w-stage'; box.innerHTML='<div class="w-vid"></div>'; box.firstChild.appendChild(v); box.firstChild.insertAdjacentHTML('beforeend',window.HXH_PLAYER.html({compact:true})); const kd='kf/E'+String(ST.ep).padStart(3,'0')+'/';
+  window.HXH_PLAYER.attach(box,v,{duration:m.duration,thumbs:{list:w.url(kd+'done.json'),url:i=>w.url(kd+String(i).padStart(5,'0')+'.jpg')}}); ST.box=box;
   ST.v=v; ST.vEp=ST.ep;
 }
 const g=r=>get(r.n,r.t,r.h);
@@ -399,7 +407,7 @@ function draw(){
     <p class="cr-tools"><button class="btn" id="sp-exp" type="button">تصدير المتحدثين (${Object.keys(merged()).length})</button>
       <label class="btn" for="sp-imp">استيراد ملف زميل<input id="sp-imp" type="file" accept="application/json,.json" hidden></label><span class="muted" id="sp-msg" role="status"></span></p>
   </section>`);
-  { const slot=D.getElementById('sp-vslot'); if(slot&&ST.v) slot.appendChild(ST.v); }
+  { const slot=D.getElementById('sp-vslot'); if(slot&&ST.v) slot.appendChild(ST.box); }
   drawProg(); wire();
   if(ST.v&&!ST.v.dataset.init){ ST.v.dataset.init='1'; if(ROWS[ST.cur]) cueTo(ST.cur,false); }
 }

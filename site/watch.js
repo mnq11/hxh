@@ -90,7 +90,7 @@ async function srcRowHtml(n){
   return `<div class="w-src" role="group" aria-label="الفصول المقتبسة"><span class="muted">اقرأ الأصل في المانغا:</span>${cs.map((c,i)=>{ const t=sceneOf(n,c); return `<span class="w-pair"><a class="btn${ok[i]?' primary':''}" href="#/read/${c}" title="${esc(ctx.title(E['Chapter '+c]))}${ok[i]?'':' — صفحاته غير متوفرة بعد'}">📖 الفصل ${c}</a>${t?`<a class="btn" href="${wlink(n,t)}" title="تقدير آلي لبداية الفصل ${c} في هذه الحلقة">▶ ≈${fmt(t)}</a>`:''}</span>`; }).join('')}</div>`;
 }
 /* ───── المشغّل ───── */
-const HELP='<p class="w-help muted">Space تشغيل/إيقاف · ← → ‎±5 ثوانٍ · J / L ±10 · F ملء الشاشة · M كتم · C إظهار الترجمة · E الإنجليزية · A لغة الصوت · + / − حجم الترجمة · B الخلفية · G / H تأخير أو تقديم الترجمة · N / P التالية والسابقة · [ ] الفصل السابق أو التالي · &lt; &gt; السرعة</p>';
+const HELP='<p class="w-help muted">عجلة الفأرة فوق الفيديو أو ↑ ↓ للصوت · Space تشغيل/إيقاف · ← → ‎±5 ثوانٍ · J / L ±10 · 0–9 القفز إلى نسبة من الحلقة · F ملء الشاشة · T العرض الواسع · M كتم · C إظهار الترجمة · E الإنجليزية · A لغة الصوت · + / − حجم الترجمة · B الخلفية · G / H تأخير أو تقديم الترجمة · N / P التالية والسابقة · [ ] الفصل السابق أو التالي · &lt; &gt; السرعة</p>';
 
 /* ───── طبقة الترجمة: يرسمها الموقع نفسه لا المتصفح، فتتحكم بالخط والخلفية والموضع والتوقيت ───── */
 const FONTS={
@@ -168,16 +168,24 @@ function parseEn(txt){ const out=[]; const tm=x=>{ const p=x.split(':').map(pars
     const [a,e]=L[i].split('-->').map(x=>tm(x.trim().split(/\s/)[0])); const id=i>0?L[i-1].trim():''; const tx=L.slice(i+1).join('\n').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').trim();
     if(tx&&isFinite(a)&&isFinite(e)) out.push({s:a,e:e,tx:tx,c:/[hml]$/.test(id)?id.slice(-1):'m'}); });
   return out.sort((x,y)=>x.s-y.s); }
+const RATES=[0.5,0.75,1,1.25,1.5,1.75,2,2.5];
+/* قائمة الإعدادات داخل المشغّل */
+function menuHtml(m){ return `<div class="yp-mrow"><span>السرعة</span></div><div class="yp-rates" id="wrate" role="group" aria-label="السرعة">${RATES.map(r=>`<button type="button" data-r="${r}" aria-pressed="${r===S.rate}">${r}×</button>`).join('')}</div>
+      ${audioHtml(m)}
+      ${m.vtt?`${m.enVtt?`<button class="yp-mrow" id="wen" type="button" aria-pressed="${S.en}" title="E — بتوقيت تقديري (مطابَقة بالترجمة العربية)"><span>الترجمة الإنجليزية (تقديرية)</span><small></small></button>`:''}
+      <button class="yp-mrow" id="waa" type="button" data-close aria-haspopup="dialog" aria-expanded="false"><span>تنسيق الترجمة وتوقيتها</span><small>الخط واللون والحجم</small></button>`:''}`; }
+function setRate(v,r){ S.rate=r; v.playbackRate=r; saveS(); D.querySelectorAll('#wrate button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===r)); }
+function theater(on){ const l=D.querySelector('.w-view .w-layout'); if(!l) return; l.style.setProperty('--sbw',(innerWidth-D.documentElement.clientWidth)+'px'); l.classList.toggle('w-theater',on); }
 function playerHtml(n,m,o){
   const src=o.src||pick(m);
   return `<div class="w-stage" id="wst">
       <div class="w-vid">
-        <video id="wv" controls controlslist="nofullscreen" disablepictureinpicture preload="metadata" playsinline src="${esc(url(src))}">
+        <video id="wv" preload="metadata" playsinline src="${esc(url(src))}">
           ${m.vtt?`<track kind="subtitles" srclang="ar" label="العربية" src="${esc(url(m.vtt))}">`:''}
         </video>
         <div class="w-cv" aria-hidden="true"><div class="w-subs" id="wsubs"></div></div>
-        <button class="w-fsb" id="wfsb" type="button" aria-label="ملء الشاشة" title="ملء الشاشة (F)">⛶</button>
-        ${m.vtt?'<button class="w-aa" id="waa" type="button" aria-label="تنسيق الترجمة" aria-haspopup="dialog" aria-expanded="false">Aa</button><div class="w-toast" id="wtoast" role="status" aria-live="polite"></div>':''}
+        ${window.HXH_PLAYER.html({next:o.next?{href:o.go(o.next),label:'الحلقة '+o.next}:null,cc:m.vtt?S.subs:undefined,auto:S.auto,theater:!o.full,menu:menuHtml(m)})}
+        <div class="w-toast" id="wtoast" role="status" aria-live="polite"></div>
         <div class="w-err" id="werr" hidden></div>
       </div>
       ${panelHtml(!!m.vtt)}
@@ -186,13 +194,6 @@ function playerHtml(n,m,o){
     <div class="w-bar2" role="toolbar" aria-label="أدوات المشاهدة">
       ${o.prev?`<a class="rd-btn" href="${o.go(o.prev)}">← الحلقة ${o.prev}</a>`:''}${o.next?`<a class="rd-btn" href="${o.go(o.next)}">الحلقة ${o.next} →</a>`:''}
       <span class="rd-gap"></span>
-      <label class="w-l">السرعة <select id="wrate">${[0.75,1,1.25,1.5,2].map(r=>`<option value="${r}"${r===S.rate?' selected':''}>${r}×</option>`).join('')}</select></label>
-      ${audioHtml(m)}
-      ${m.vtt?`<button class="rd-btn" id="wsub" type="button" aria-pressed="${S.subs}" title="C">الترجمة العربية</button>
-      ${m.enVtt?`<button class="rd-btn" id="wen" type="button" aria-pressed="${S.en}" title="E — ترجمة إنجليزية بتوقيت تقديري (مطابَقة بالترجمة العربية)">الإنجليزية ≈</button>`:''}
-      <button class="rd-btn" id="wsty" type="button" aria-haspopup="dialog" title="تنسيق الخط واللون والخلفية والتوقيت">تنسيق الترجمة</button>`:''}
-      <button class="rd-btn" id="wauto" type="button" aria-pressed="${S.auto}" title="الانتقال للحلقة التالية عند النهاية">تشغيل تلقائي للتالية</button>
-      <button class="rd-btn" id="wfs" type="button" title="F">ملء الشاشة</button>
       ${o.full?`<a class="rd-btn" href="#/watch/${n}">صفحة المشاهدة الكاملة</a>`:''}
     </div>`;
 }
@@ -242,14 +243,11 @@ function wire(n,m,o){
       <p>٢) أنشئ نسخة H.264 تعمل في كل المتصفحات (تُحفظ بجانب الأصل ولا تغيّرها):</p>
       <pre dir="ltr">python scripts/make_web_videos.py</pre>`;
   });
-  const q=id=>D.getElementById(id);
-  q('wrate').addEventListener('change',ev=>{ S.rate=+ev.target.value; v.playbackRate=S.rate; saveS(); });
-  q('wauto').addEventListener('click',ev=>{ S.auto=!S.auto; saveS(); ev.currentTarget.setAttribute('aria-pressed',S.auto); });
-  q('wfs').addEventListener('click',fs); q('wfsb').addEventListener('click',fs);
-  v.addEventListener('dblclick',ev=>{ ev.preventDefault(); fs(); });
-  /* زرّ ملء الشاشة الأصلي في المتصفح يُكبّر الفيديو وحده فتختفي الترجمة: نحوّله إلى ملء شاشة الإطار كاملاً */
-  D.addEventListener('fullscreenchange',function h(){ if(!v.isConnected){ D.removeEventListener('fullscreenchange',h); return; }
-    if(D.fullscreenElement===v){ D.exitFullscreen().then(()=>st.requestFullscreen&&st.requestFullscreen()).catch(()=>{}); } });
+  const q=id=>D.getElementById(id), kd='kf/E'+String(n).padStart(3,'0')+'/';
+  if(get('hxh_w_th',false)) theater(true);
+  const PL=window.HXH_PLAYER.attach(st,v,{duration:m.duration,thumbs:{list:url(kd+'done.json'),url:i=>url(kd+String(i).padStart(5,'0')+'.jpg')},theater:{get:()=>!!get('hxh_w_th',false),toggle(){ const on=!get('hxh_w_th',false); set('hxh_w_th',on); theater(on); }}});
+  q('wrate').addEventListener('click',ev=>{ const b=ev.target.closest('button[data-r]'); if(b){ setRate(v,+b.dataset.r); PL.hud('السرعة '+S.rate+'×'); } });
+  q('wauto').addEventListener('click',ev=>{ S.auto=!S.auto; saveS(); ev.currentTarget.setAttribute('aria-pressed',S.auto); PL.hud('التشغيل التلقائي '+(S.auto?'مفعّل':'متوقف')); });
   v.addEventListener('webkitbeginfullscreen',()=>{ const t0=v.textTracks&&v.textTracks[0]; if(t0&&S.subs) t0.mode='showing'; });   // iOS: مشغّل النظام يعرض الترجمة بنفسه
   v.addEventListener('webkitendfullscreen',()=>{ const t0=v.textTracks&&v.textTracks[0]; if(t0) t0.mode='hidden'; });
   /* ── شريط الفصول: كل فصل مقتبس مقطع على خط الحلقة (الأوقات تقديرية من chapter_map.json) ── */
@@ -258,6 +256,7 @@ function wire(n,m,o){
     const cs=chaptersOf(n), segs=[]; cs.forEach((c,i)=>{ const t=i===0?0:sceneOf(n,c); if(i===0||t) segs.push({c,t}); });
     if(segs.length<2) return;
     const ctx=X(), E=ctx.E; const nameOf=c=>ctx.title(E['Chapter '+c]).replace(/^الفصل\s*\d+\s*[—-]\s*/,'');
+    PL.chapters(segs.map(s=>({t:s.t,l:'الفصل '+s.c+' — '+nameOf(s.c)})));
     const dur=()=>v.duration||m.duration||0; let D0=0;
     const idxAt=t=>{ let i=0; segs.forEach((s,j)=>{ if(t>=s.t-0.5) i=j; }); return i; };
     const mark=()=>{ const D=dur(); if(!D||!el.firstChild) return; const t=v.currentTime||0, i=idxAt(t);
@@ -272,7 +271,7 @@ function wire(n,m,o){
     if(cur&&cur.api) cur.api.chap=d=>{ const t=v.currentTime||0; let i=idxAt(t); if(d<0&&t-segs[i].t>4) i=i; else i+=d; i=Math.max(0,Math.min(segs.length-1,i)); v.currentTime=segs[i].t; cur.api.toast&&cur.api.toast('الفصل '+segs[i].c); };
   })();
   applyStyle();
-  const api={toast(){}, subs(){}, size(){}, bg(){}, shift(){}, audio(){}, en(){}};
+  const api={pl:PL,toast(x){ PL.hud(x); }, subs(){}, size(){}, bg(){}, shift(){}, audio(){}, en(){}};
   /* ── لغة الصوت: الأصلي من الفيديو نفسه، والبدائل ملفات صوت جانبية (audio/E001.ara.m4a) تُشغَّل متزامنة معه ── */
   { const sel=q('wal'), dubs=m.dub||{}, langs=Object.keys(dubs);
     if(!sel||!langs.length) api.audio=()=>api.toast('لا توجد لغة صوت أخرى لهذه الحلقة');
@@ -311,9 +310,9 @@ function wire(n,m,o){
   const tr=m.vtt&&v.textTracks&&v.textTracks[0];
   if(tr){
     tr.mode='hidden';
-    const ov=q('wsubs'), pop=q('wpop'), aa=q('waa'), sty=q('wsty'), sb=q('wsub'), tt=q('wtoast');
+    const ov=q('wsubs'), pop=q('wpop'), aa=q('waa'), gr=st.querySelector('.yp-gear'), sb=q('wsub'), tt=q('wtoast');
     const ltr=!!m.vttRaw;          // الملفات الأصلية كُتبت لعرضٍ أساسه من اليسار؛ هكذا تظهر الفواصل والاقتباسات في مكانها الصحيح
-    let OFF=+get(offKey(n),0)||0, key=null, sample=false, raf=0, tmr=0, ctlT=0, trApi=null, EN=[], enP=null, enFail=false;
+    let OFF=+get(offKey(n),0)||0, key=null, sample=false, raf=0, tmr=0, trApi=null, EN=[], enP=null, enFail=false;
     const eo0=()=>+m.enOff||0; let EO=get(eoKey(n),null); EO=(EO==null||!isFinite(+EO))?null:+EO; const eoRel=()=>EO==null?0:EO-eo0();
     const enActive=t=>{ const x=t-OFF-eoRel(); let lo=0,hi=EN.length-1,i=-1; while(lo<=hi){ const mid=(lo+hi)>>1; if(EN[mid].s<=x){ i=mid; lo=mid+1; } else hi=mid-1; }
       const out=[]; for(let k=i;k>=0&&k>i-5;k--) if(EN[k].e>x) out.unshift(EN[k]); return out; };
@@ -335,13 +334,8 @@ function wire(n,m,o){
     };
     const loop=()=>{ if(!v.isConnected){ raf=0; return; } paint(); raf=v.paused||v.ended?0:requestAnimationFrame(loop); };
     ['timeupdate','seeked','seeking','loadeddata','pause'].forEach(e=>v.addEventListener(e,paint));
-    v.addEventListener('play',()=>{ st.classList.remove('is-paused'); if(!raf) raf=requestAnimationFrame(loop); });
-    v.addEventListener('pause',()=>st.classList.add('is-paused'));
-    st.classList.toggle('is-paused',v.paused);
+    v.addEventListener('play',()=>{ if(!raf) raf=requestAnimationFrame(loop); });
     const te=v.querySelector('track'); if(te) te.addEventListener('load',paint); setTimeout(paint,300); setTimeout(paint,1500);
-    // الترجمة ترتفع فوق أزرار المشغّل أثناء ظهورها
-    const ctl=()=>{ st.classList.add('ctl'); clearTimeout(ctlT); ctlT=setTimeout(()=>st.classList.remove('ctl'),2800); };
-    ['mousemove','touchstart','focusin','keydown'].forEach(e=>st.addEventListener(e,ctl,{passive:true})); st.addEventListener('mouseleave',()=>{ clearTimeout(ctlT); st.classList.remove('ctl'); });
     api.toast=msg=>{ tt.textContent=msg; tt.classList.add('on'); clearTimeout(tmr); tmr=setTimeout(()=>tt.classList.remove('on'),1300); };
     const syncUi=()=>{
       q('wsize').value=ST.size; q('wsizeo').textContent=ST.size+'%';
@@ -359,10 +353,10 @@ function wire(n,m,o){
       const tw=q('wtr'); if(tw) tw.classList.toggle('en-on',!!S.en);
     };
     const upd=()=>{ applyStyle(); saveST(); syncUi(); };
-    const open=(on)=>{ pop.hidden=!on; sample=on; key=null; paint(); [aa,sty].forEach(b=>b&&b.setAttribute('aria-expanded',on)); if(on){ syncUi(); const f=pop.querySelector('button:not(.w-x),input'); if(f&&!window.matchMedia('(pointer:coarse)').matches) pop.querySelector('.w-x').focus(); } };
-    aa.addEventListener('click',()=>open(pop.hidden)); sty.addEventListener('click',()=>open(pop.hidden)); q('wpx').addEventListener('click',()=>{ open(false); aa.focus(); });
-    st.addEventListener('keydown',ev=>{ if(ev.key==='Escape'&&!pop.hidden){ ev.stopPropagation(); open(false); aa.focus(); } });
-    D.addEventListener('pointerdown',ev=>{ if(!pop.hidden&&!pop.contains(ev.target)&&ev.target!==aa&&ev.target!==sty) open(false); },true);
+    const open=(on)=>{ pop.hidden=!on; sample=on; key=null; paint(); aa.setAttribute('aria-expanded',on); if(on){ syncUi(); const f=pop.querySelector('button:not(.w-x),input'); if(f&&!window.matchMedia('(pointer:coarse)').matches) pop.querySelector('.w-x').focus(); } };
+    aa.addEventListener('click',()=>open(pop.hidden)); q('wpx').addEventListener('click',()=>{ open(false); gr.focus(); });
+    st.addEventListener('keydown',ev=>{ if(ev.key==='Escape'&&!pop.hidden){ ev.stopPropagation(); open(false); gr.focus(); } });
+    D.addEventListener('pointerdown',ev=>{ if(!pop.hidden&&!pop.contains(ev.target)&&!aa.contains(ev.target)) open(false); },true);
     q('wpre').addEventListener('click',ev=>{ const b=ev.target.closest('button[data-p]'); if(!b) return; Object.assign(ST,PRESETS[b.dataset.p].v); upd(); });
     q('wfont').addEventListener('click',ev=>{ const b=ev.target.closest('button[data-f]'); if(!b) return; ST.font=b.dataset.f; upd(); });
     q('wcol').addEventListener('click',ev=>{ const b=ev.target.closest('button[data-c]'); if(!b) return; ST.color=b.dataset.c; upd(); });
@@ -435,18 +429,20 @@ function wire(n,m,o){
   }
   if(cur) cur.api=api;
 }
-function fs(){ const st=D.getElementById('wst'); if(!st) return; if(D.fullscreenElement) D.exitFullscreen(); else if(st.requestFullscreen) st.requestFullscreen(); else { const v=D.getElementById('wv'); if(v&&v.webkitEnterFullscreen) v.webkitEnterFullscreen(); } }
+function fs(){ window.HXH_PLAYER.toggleFs(D.getElementById('wst')); }
 
 D.addEventListener('keydown',ev=>{
   const v=D.getElementById('wv'); if(!v||!cur) return;
   if(!/^#\/watch\/\d+/.test(location.hash)){ const r=v.getBoundingClientRect(); if(r.bottom<60||r.top>innerHeight-60) return; }
   const t=ev.target; if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
   if(ev.ctrlKey||ev.metaKey||ev.altKey) return;
-  const A=cur.api||{}, k=ev.key; let used=true;
-  if(k===' '||k==='k'||k==='K'){ if(t&&/^(BUTTON|A)$/.test(t.tagName)&&k===' ') return; v.paused?v.play():v.pause(); }
-  else if(k==='ArrowRight') v.currentTime+=5; else if(k==='ArrowLeft') v.currentTime-=5;
-  else if(k==='l'||k==='L') v.currentTime+=10; else if(k==='j'||k==='J') v.currentTime-=10;
-  else if(k==='f'||k==='F') fs(); else if(k==='m'||k==='M') v.muted=!v.muted;
+  const A=cur.api||{}, PL=A.pl, k=ev.key; if(!PL) return; let used=true;
+  if(k===' '||k==='k'||k==='K'){ if(t&&/^(BUTTON|A)$/.test(t.tagName)&&k===' ') return; PL.toggle(); }
+  else if(k==='ArrowRight') PL.seek(v.currentTime+5,'+5 ثوانٍ'); else if(k==='ArrowLeft') PL.seek(v.currentTime-5,'−5 ثوانٍ');
+  else if((k==='ArrowUp'||k==='ArrowDown')&&PL.focused()) PL.stepVol(k==='ArrowUp'?.05:-.05);
+  else if(/^[0-9]$/.test(k)) PL.seek(PL.dur()*k/10,k*10+'٪'); else if((k==='t'||k==='T')&&D.querySelector('.yp-wide')) PL.wide();
+  else if(k==='l'||k==='L') PL.seek(v.currentTime+10,'+10 ثوانٍ'); else if(k==='j'||k==='J') PL.seek(v.currentTime-10,'−10 ثوانٍ');
+  else if(k==='f'||k==='F') fs(); else if(k==='m'||k==='M') PL.mute();
   else if(k==='c'||k==='C'){ if(A.subs) A.subs(); }
   else if(k==='e'||k==='E'){ if(A.en&&cur.m&&cur.m.enVtt) A.en(); else used=false; }
   else if(k==='a'||k==='A'){ if(A.audio) A.audio(); else used=false; }
@@ -456,7 +452,7 @@ D.addEventListener('keydown',ev=>{
   else if(k==='['||k===']'){ if(A.chap) A.chap(k===']'?1:-1); else used=false; }
   else if(k==='n'||k==='N'){ if(has(cur.n+1)) location.hash=cur.href(cur.n+1); }
   else if(k==='p'||k==='P'){ if(has(cur.n-1)) location.hash=cur.href(cur.n-1); }
-  else if(k==='>'||k==='<'){ const r=[0.75,1,1.25,1.5,2]; let i=r.indexOf(S.rate); i=Math.max(0,Math.min(r.length-1,i+(k==='>'?1:-1))); S.rate=r[i]; v.playbackRate=S.rate; saveS(); const s=D.getElementById('wrate'); if(s) s.value=String(S.rate); }
+  else if(k==='>'||k==='<'){ let i=RATES.indexOf(S.rate); if(i<0) i=2; setRate(v,RATES[Math.max(0,Math.min(RATES.length-1,i+(k==='>'?1:-1)))]); PL.hud('السرعة '+S.rate+'×'); }
   else used=false;
   if(used){ ev.preventDefault(); ev.stopImmediatePropagation(); }
 },true);
