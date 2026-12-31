@@ -6,7 +6,10 @@ wiki=json.load(open('site/data/ep_chars_wiki.json'))
 def b64(e,d,sc):
     x=np.frombuffer(base64.b64decode(e),dtype=np.uint8).astype(np.float32).reshape(-1,d)/255*sc
     return x/(np.linalg.norm(x,axis=1,keepdims=True)+1e-9)
-refs=json.load(open(A+'face/refs.json')); RE=b64(refs['e'],512,0.8); RID=refs['ids']; OW=np.array(refs['owner']); MU=np.array(refs['mu']); SD=np.array(refs['sd'])
+def i8(e,d,sc):   # بصمات الصورة int8 (بخلاف الصوت uint8)
+    x=np.frombuffer(base64.b64decode(e),dtype=np.int8).astype(np.float32).reshape(-1,d)/127*sc
+    return x/(np.linalg.norm(x,axis=1,keepdims=True)+1e-9)
+refs=json.load(open(A+'face/refs.json')); RE=i8(refs['e'],512,0.8); RID=refs['ids']; OW=np.array(refs['owner']); MU=np.array(refs['mu']); SD=np.array(refs['sd'])
 cid={c:RID.index(c) for c in chars if c in RID}
 own={c:np.where(OW==cid[c])[0] for c in cid}
 labeled={d['n'] for d in P['D']}
@@ -15,7 +18,7 @@ for f in sorted(glob.glob(A+'voice2/E*.json')):
     n=int(f[-8:-5]); v=json.load(open(f)); VE=b64(v['e'],v['dims'],v['scale']); T=np.array(v['t']); H=np.array(v['h'])
     try: fj=json.load(open(A+'face/E%03d.json'%n))
     except Exception: continue
-    FT={round(t,1):i for i,t in enumerate(fj['t'])}; FE=b64(fj['e'],512,0.8).reshape(len(fj['t']),3,512)
+    FT={round(t,1):i for i,t in enumerate(fj['t'])}; FE=i8(fj['e'],512,0.8).reshape(len(fj['t']),3,512)
     fz=np.full((len(T),C),np.nan)
     for i,t in enumerate(T):
         j=FT.get(round(float(t),1))

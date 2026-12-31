@@ -17,7 +17,10 @@ def vtt(path):
 def b64(e,d,sc):
     x=np.frombuffer(base64.b64decode(e),dtype=np.uint8).astype(np.float32).reshape(-1,d)/255*sc
     return x/(np.linalg.norm(x,axis=1,keepdims=True)+1e-9)
-refs=json.load(open(A+'face/refs.json')); RE=b64(refs['e'],512,0.8); RID=refs['ids']; OW=np.array(refs['owner']); MU=np.array(refs['mu']); SD=np.array(refs['sd'])
+def i8(e,d,sc):   # بصمات الصورة int8 (بخلاف الصوت uint8)
+    x=np.frombuffer(base64.b64decode(e),dtype=np.int8).astype(np.float32).reshape(-1,d)/127*sc
+    return x/(np.linalg.norm(x,axis=1,keepdims=True)+1e-9)
+refs=json.load(open(A+'face/refs.json')); RE=i8(refs['e'],512,0.8); RID=refs['ids']; OW=np.array(refs['owner']); MU=np.array(refs['mu']); SD=np.array(refs['sd'])
 chars=sorted({y for m in sp.values() for y in m.values() if not y.startswith('#')}); ci={c:i for i,c in enumerate(chars)}; C=len(chars)
 cid2idx={c:RID.index(c) for c in chars if c in RID}
 AL={}
@@ -32,7 +35,7 @@ D=[]
 for n,m in sorted(sp.items(),key=lambda x:int(x[0])):
     n=int(n)
     v=json.load(open(A+'voice2/E%03d.json'%n)); T=v['t'];H=v['h'];VE=b64(v['e'],v['dims'],v['scale'])
-    f=json.load(open(A+'face/E%03d.json'%n)); FT={round(t,1):i for i,t in enumerate(f['t'])}; FE=b64(f['e'],512,0.8).reshape(len(f['t']),3,512)
+    f=json.load(open(A+'face/E%03d.json'%n)); FT={round(t,1):i for i,t in enumerate(f['t'])}; FE=i8(f['e'],512,0.8).reshape(len(f['t']),3,512)
     ar=vtt(A+'subs/E%03d.ar.vtt'%n); en=vtt(A+'subs_en/E%03d.en.vtt'%n)
     def entext(t0):
         ca=[c for c in ar if abs(c[0]-t0)<0.15]
