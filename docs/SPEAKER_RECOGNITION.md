@@ -25,3 +25,6 @@ python scripts/auto_build.py && python scripts/auto_build_all.py   # يكتب wo
 python scripts/auto_exp1.py ; python scripts/auto_exp2.py 0 20 40
 ```
 تحتاج `content/ANIME/voice2` و`face` المحسوبتين محلياً.
+
+## تصحيح (23 ديسمبر 2026)
+كانت سكربتات الاختبار `auto_build*.py` تفك بصمات الصورة (int8) على أنها uint8، فتصل مشوّهة. الصفحة لم تتأثر. بعد التصحيح، على 17 حلقة موسومة (2,056 سطراً): حلقة جديدة 65٪ (تغطية بثقة ≥90٪: 49٪)، ومعايرة الصفحة 83٪ (تغطية 84٪). أوزان الصفحة الحالية بقيت مساوية للأفضل، فلم تتغير (`scripts/auto_weights.py`).

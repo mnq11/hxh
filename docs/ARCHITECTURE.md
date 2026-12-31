@@ -3,10 +3,13 @@
 تطبيق صفحة واحدة بلا اعتماديات (HTML/CSS/JS خالص)، بمسارات hash (`#/…`) وواجهة RTL.
 
 ## ترتيب تحميل السكربتات (`site/index.html`)
-`ui.js` → `app.js` → `lore.js` → `ux.js` → `discover.js` → `names.js` → `reader.js` → `watch.js` → `dialogue.js` → `progress.js` → `marks.js` → `chapters_review.js` → `speakers.js` → `verify.js`
+`ui.js` → `app.js` → `lore.js` → `nen_guide_data.js` → `nen_scenes.js` → `nen_guide.js` → `ux.js` → `discover.js` → `names.js` → `reader.js` → `player.js` → `watch.js` → `dialogue.js` → `progress.js` → `marks.js` → `chapters_review.js` → `speakers.js` → `persons.js` → `persons_all.js` → `verify.js`
 
 - `app.js`: التوجيه، تحميل `site/data/*.json`، وكائن `HXH_CTX` المشترك (`E`, `charactersIn`, `epWiki`, `epVerdict`, `chips`…).
 - `watch.js` / `dialogue.js`: مشغّل الحلقات والترجمات وفهرس الحوار وقائمة «الشخصيات في هذه الحلقة».
+- `nen_guide.js` / `nen_guide.css`: موسوعة النن التفاعلية (`#/nen-guide/المدخل`)، مدخل واحد في كل مرة مع مشهد مربوط بجمل النص في الاتجاهين. المشاهد في `nen_scenes.js`، والخلاصات وعبارات الربط في `nen_guide_data.js`، والنص نفسه في `data/lore.json`. بعد أي تعديل على النص شغّل `node scripts/check_nen_guide.js`.
+- `player.js` / `player.css`: مشغّل الفيديو (شريط تحكم خاص، معاينة من `content/ANIME/kf`، العجلة للصوت، ملء الشاشة للإطار كاملاً حتى تبقى الترجمة). يُستخدم في المشاهدة وصفحة الحلقة وتحديد المتحدثين.
+- `persons.js` / `persons_all.js`: بصمات الشخصيات (انظر [CHARACTER_FINGERPRINTS](CHARACTER_FINGERPRINTS.md)).
 - `reader.js`: قارئ المانغا المحلي. `progress.js` / `marks.js`: التقدم والعلامات (localStorage).
 - `speakers.js`: صفحة تحديد المتحدثين (انظر [التعرف على المتحدثين](SPEAKER_RECOGNITION.md)).
 - `verify.js` / `chapters_review.js`: صفحات التحقق ومراجعة حدود الفصول.
