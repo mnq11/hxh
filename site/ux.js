@@ -424,7 +424,7 @@ function scanBadges(){
 function applyShield(){
   unveilAll();
   $$('#app .ux-spoil').forEach(n=>n.remove()); $$('#app [data-ux-b]').forEach(n=>n.removeAttribute('data-ux-b'));
-  safe(shieldPage,'shieldPage'); safe(scanBadges,'badges'); updateShieldBtn();
+  safe(shieldPage,'shieldPage'); safe(scanBadges,'badges'); if(window.HXH_STORY) window.HXH_STORY.shield(); updateShieldBtn();
 }
 
 function enBtn(){

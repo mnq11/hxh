@@ -298,11 +298,9 @@ function route(){
   try{
     if(!r) return home();
     { const X=window.EXTRA||{}; if(X[r]){ skSoon(); Promise.resolve(X[r](a,b)).catch(err=>{ console.error(err); failBox('تعذّر عرض الصفحة', err&&err.message||'خطأ غير متوقع', retry); }); return; } }
-    if(r==='story') return story();
     if(r==='arc') return arcView(a);
     if(r==='e') return entity(a);
     if(TYPE_ROUTE_REV[r]) return listView(TYPE_ROUTE_REV[r]);
-    if(r==='nen') return nenView();
     if(r==='world') return worldView();
     if(r==='media') return mediaView(a);
     if(r==='graph') return graphView(a);
@@ -378,16 +376,7 @@ function arcStrip(){
     return `<a class="arcp" href="#/arc/${enc(a)}" style="--c:${ARC_COL[i]}">${E[a]?thumb(E[a],'arcbg'):''}<span class="n">${d.n}</span><b>${esc(d.ar)}</b><span class="en">${esc(d.en)}</span><span class="tg">${esc(d.tagline)}</span><span class="rg">${r.ch?`<span class="pill">فصول ${r.ch[0]}–${r.ch[1]}</span>`:''}${r.ep?`<span class="pill">حلقات ${r.ep[0]}–${r.ep[1]}</span>`:''}</span></a>`; }).join('')}</nav>`;
 }
 
-/* ---------- story ---------- */
-function story(){
-  setTitle('القصة والأركات');
-  page(`<div class="crumbs">القصة</div><h1>${esc(C.overview.title)}</h1>
-  <p class="lead">${esc(C.overview.text)}</p>
-  <div class="box"><h3>ركائز القصة</h3><ul>${C.overview.pillars.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>
-  <h2>الأركات</h2>${arcStrip()}
-  <h2>الخط الزمني للقصة</h2>
-  <div class="timeline">${C.timeline.map(t=>`<div class="ev"><b>${esc(t.era)}</b>${t.chapters?` <span class="pill">الفصول ${t.chapters[0]}–${t.chapters[1]}</span>`:''}<p>${esc(t.text)}</p>${t.arc?`<a href="#/arc/${enc(t.arc)}">تفاصيل الأرك</a>`:''}</div>`).join('')}</div>`);
-}
+/* القصة في story.js */
 
 /* ---------- arc ---------- */
 function arcView(a){
@@ -840,25 +829,7 @@ function imgBox(e, wikiGal){
 }
 
 /* ---------- Nen ---------- */
-function nenView(){
-  setTitle('نظام النن');
-  const chars = Object.values(E).filter(e=>e.ty==='character');
-  const by = {}; chars.forEach(e=>{ const k=e.nen||'—'; (by[k]=by[k]||[]).push(e); });
-  const types = Object.keys(C.nen_types);
-  page(`<div class="crumbs">نظام النن</div><h1>نظام النن</h1>
-  <p class="lead">النن هو التحكم بالطاقة الحيوية (الأورا). كل مستخدم له نوع طبيعي يؤثر في قدرته الفريدة، وتُبنى القوة على قواعد ثابتة ومشروطة، وهذا ما يجعل المعارك في القصة معارك تخطيط ومعرفة قبل أن تكون معارك قوة.</p>
-  <p><a class="chip" href="#/nen-guide">موسوعة النن الكاملة (53 مدخلاً)</a> <a class="chip" href="#/nen-type">صفحات الأنواع الستة</a> <a class="chip" href="#/vows">الشروط والقيود والأثمان</a> <a class="chip" href="#/abilities">كتالوج القدرات</a> <a class="chip" href="#/stats">إحصاءات الأنواع</a></p>
-  <h2>الأنواع الستة</h2>
-  <div class="two"><div><div class="hexhero" id="hexhost"></div><p class="note">نسب الإتقان: نوعك الأصلي 100%، والمجاوران له على الدائرة 80%، والبعيدان بخطوة 60%، والمقابل 40% (التعزيز يقابل التخصّص، والتحويل يقابل التحكّم، والإطلاق يقابل التجسيد). التخصّص استثناء: لا يُتعلَّم جزئياً فلا تنطبق عليه النسبة.</p></div>
-  <div class="nencards">${types.map(k=>{const t=C.nen_types[k];return `<div class="card" style="--c:${t.color}"><b>${t.ar} <span class="muted" dir="ltr">${k}</span></b><span class="muted">${esc(t.jp)}</span><p>${esc(t.desc)}</p><span class="tag">اختبار الماء: ${esc(t.water)}</span><span class="muted">${(by[k]||[]).length} شخصية موثقة</span></div>`}).join('')}</div></div>
-  <h2>المبادئ الأربعة</h2><div class="grid wide">${C.nen_basics.map(([en,ar,d])=>`<div class="card"><b>${esc(ar)} <span class="muted" dir="ltr">${esc(en)}</span></b><span>${esc(d)}</span></div>`).join('')}</div>
-  <h2>التقنيات المتقدمة</h2><div class="grid wide">${C.nen_applied.map(([en,ar,d])=>`<div class="card"><b>${esc(ar)} <span class="muted" dir="ltr">${esc(en)}</span></b><span>${esc(d)}</span></div>`).join('')}</div>
-  <h2>قواعد أساسية</h2><ul class="clean">${C.nen_rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
-  <h2>المستخدمون حسب النوع</h2>
-  ${types.concat(['Unknown','None']).filter(k=>(by[k]||[]).length).map(k=>`<h3 class="nen-h" style="--c:${NEN_COLOR[k]||'var(--muted)'}"><i></i>${NEN_AR[k]||k} (${(by[k]||[]).length})</h3>${chips((by[k]||[]).sort((a,b)=>importance(b)-importance(a)).map(e=>e.id),50)}`).join('')}
-  <div class="note">أنواع النن مأخوذة من تصنيفات الويكي؛ بعض الشخصيات يُنسب نوعها خارج المانغا الرسمية أو يبقى غير معروف.</div>`);
-  if(window.HXH_UI) window.HXH_UI.hexHero(document.getElementById('hexhost'),{base:'Enhancement',auto:true});
-}
+/* صفحة نظام النن في nen.js */
 
 /* ---------- world ---------- */
 function worldView(){
