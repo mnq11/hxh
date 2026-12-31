@@ -42,6 +42,7 @@ assets/manga/
 # content/ANIME: نرفع الميتاداتا الخفيفة فقط
 content/ANIME/*
 !content/ANIME/speakers.json
+!content/ANIME/persons.json
 !content/ANIME/chapter_map.json
 !content/ANIME/manifest.json
 !content/ANIME/glossary.json
