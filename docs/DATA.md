@@ -8,6 +8,8 @@
 | `site/data/ep_chars_wiki.json` | `{حلقة: {شخصية: عدد الروابط في ملخص الويكي}}` |
 | `site/data/ep_chars_overrides.json` | أحكام الفريق بالمشاهدة: `{حلقة: {شخصية: "yes"|"no"|"unsure"}}` |
 | `content/ANIME/speakers.json` | المتحدث لكل سطر: `{episodes: {حلقة: {"<ثانية بداية السطر>[b]": معرّف الشخصية | "#n" الراوي | "#crowd" | "#unk"}}}`؛ اللاحقة `b` للنصف الثاني من سطر يتكلم فيه شخصان |
+| `site/data/ep_seen.json` | من يظهر على الشاشة: `{episodes: {حلقة: [المدة، {رقم في ids: [عدد اللقطات، بداية، نهاية، …]}]}}` بالثواني — `scripts/build_seen.py` |
+| `content/ANIME/speakers_ai.json` | اقتراح المتحدث لما لم يحدده الفريق: `{episodes: {حلقة: {ثانية: [رقم في ids، الثقة ٪]}}}` — `scripts/speaker_learn.py` |
 | `content/ANIME/chapter_map.json` | الربط بين الفصول والحلقات |
 | `content/ANIME/manifest.json` | فهرس ملفات الحلقات (مسارات محلية، المدة، المسارات الصوتية) |
 | `content/ANIME/glossary*.json` | مطابقة أسماء الشخصيات بين ترجمة الحلقات والموقع |

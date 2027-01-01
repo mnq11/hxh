@@ -262,6 +262,7 @@ async function confirmChars(A,n){
   const sec=D.querySelector('main section.chars'); if(!sec||sec.dataset.cf) return;
   const man=W().man(); if(!man||!man.episodes||!man.episodes[n]||!man.episodes[n].vtt) return;
   const ok=new Set(Object.keys(A.per[n]||{}));
+  if(window.HXH_SEEN){ await HXH_SEEN.load(); HXH_SEEN.ids(n).forEach(id=>ok.add(id)); }   // ظهر في لقطات سمّاها الفريق
   if(window.HXH_SPK){ try{ await HXH_SPK.load(); const m=HXH_SPK.merged(); Object.keys(m).forEach(k=>{ if(+k.split('|')[0]===n&&m[k]&&String(m[k])[0]!=='#') ok.add(m[k]); }); }catch(_){} }
   const idOf=a=>{ const m=(a.getAttribute('href')||'').match(/^#\/e\/([^?]+)/); if(!m) return ''; try{ return decodeURIComponent(m[1]); }catch(_){ return m[1]; } };
   const ctx=X(), wk=(ctx.epWiki&&ctx.epWiki(n))||{}; const vd=(ctx.epVerdict&&ctx.epVerdict(n))||{};
@@ -277,7 +278,7 @@ async function confirmChars(A,n){
   sec.querySelectorAll('p.relnote').forEach(p=>{ if(/ظهرت لأول مرة هنا/.test(p.textContent)) p.querySelectorAll('a').forEach(a=>{ if(!ok.has(idOf(a))&&vd[idOf(a)]!=='yes'){ a.classList.add('chip-unc-t'); a.title='ظهورها الأول في فصل المانغا؛ لم يُذكر اسمها في حوار هذه الحلقة'; } }); });
   const notes=sec.querySelectorAll('p.relnote'), last=notes[notes.length-1];
   if(last&&(yes||no)){
-    last.insertAdjacentHTML('afterend',`<p class="muted relnote cf-note"><b>${yes}</b> من الأسماء ورد في حوار الحلقة أو وُسم متحدثاً فيها أو ارتبط في ملخصها بالويكي${no?`، و<b>${no}</b> بإطار منقّط لم يُذكر في الحوار ولا في ملخص الويكي: مصدرها ملخص الفصول المقتبسة أو أول ظهور في المانغا، فقد لا تظهر في الحلقة المعروضة. لا يعني غياب الاسم غياب الشخصية، فقد تظهر بلا ذكر.`:'.'}</p>`);
+    last.insertAdjacentHTML('afterend',`<p class="muted relnote cf-note"><b>${yes}</b> من الأسماء ظهر على الشاشة أو ورد في حوار الحلقة أو ارتبط في ملخصها بالويكي${no?`، و<b>${no}</b> بإطار منقّط لم يُذكر في الحوار ولا في ملخص الويكي: مصدرها ملخص الفصول المقتبسة أو أول ظهور في المانغا، فقد لا تظهر في الحلقة المعروضة. لا يعني غياب الاسم غياب الشخصية، فقد تظهر بلا ذكر.`:'.'}</p>`);
   }
   sec.dataset.cf='1';
 }
