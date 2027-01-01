@@ -75,5 +75,5 @@ function view(arg){
   }
   draw(); chapters();
 }
-window.HXH_TIMELINE = { view };
+window.HXH_TIMELINE = {appearances,level, view };
 })();

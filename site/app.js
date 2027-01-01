@@ -677,6 +677,7 @@ function entity(id){
     </div>
   </div>`);
   spyToc();
+  if(isChar && window.HXH_CHARPAGE) window.HXH_CHARPAGE(e);
   if(isChar && window.HXH_NENPROF){
     const y0 = window.scrollY;
     window.HXH_NENPROF(e).then(h=>{ const n=document.getElementById('nenprof'); if(!n||!n.isConnected||$app.querySelector('h1')?.textContent!==title(e)) return;
