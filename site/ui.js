@@ -41,11 +41,12 @@ const NAV=[
    ['#/nen-guide','i-guide','موسوعة النن','53 مدخلاً من الأورا إلى العهود'],
    ['#/abilities','i-ability','كتالوج القدرات','249 قدرة بأنواعها'],
    ['#/vows','i-vow','الشروط والقيود','ثمن القوة وعهودها']]},
- {id:'tools',t:'أدوات',ic:'i-graph',m:['graph','stats','more','search','compare','quiz','favs','chapter-review','speakers','persons','verify'],items:[
+ {id:'tools',t:'أدوات',ic:'i-graph',m:['graph','stats','more','search','compare','quiz','favs','chapter-review','speakers','voices','persons','verify'],items:[
    ['#/graph','i-graph','شبكة العلاقات','خريطة تفاعلية للقرابة والانتماء'],
    ['#/stats','i-stats','إحصاءات القصة','أرقام محسوبة من السجلات'],
    ['#/chapter-review','i-guide','مراجعة حدود الفصول','صحّح وقت بداية الفصل داخل الحلقة'],
    ['#/speakers','i-people','تحديد المتحدثين','من قال كل سطر في الحوار'],
+   ['#/voices','i-people','بصمات الأصوات','استمع وحدّد: حلقات مختارة ترفع دقة كل صوت'],
    ['#/persons','i-people','بصمات الشخصيات','من ظهر في كل لقطة، بالشكل والملابس'],
    ['#/verify','i-guide','فحص الترجمة والتوقيت','قياس توقيت العربية والإنجليزية واتساق النص'],
    ['#/compare','i-people','مقارنة شخصيتين','قدرات وعلاقات وأقصر طريق بينهما'],

@@ -100,14 +100,24 @@ def thresholds(c, q):
     return r
 
 
+def calib(c, q):
+    """منحنى يحوّل ثقة النموذج إلى دقة مقيسة: نقاط [ثقة، دقة] صاعدة (انحدار رتيب على مجموعات متساوية)."""
+    o = np.argsort(q); n = max(2, min(10, len(o) // 40)); B = [[float(q[b].mean()), float(c[b].mean()), len(b)] for b in np.array_split(o, n)]; i = 0
+    while i < len(B) - 1:
+        if B[i][1] <= B[i + 1][1]: i += 1; continue
+        a, b = B[i], B.pop(i + 1); w = a[2] + b[2]; B[i] = [(a[0] * a[2] + b[0] * b[2]) / w, (a[1] * a[2] + b[1] * b[2]) / w, w]; i = max(0, i - 1)
+    return [[round(a * 100), round(b * 100)] for a, b, _ in B]
+
+
 def main():
     t0 = time.time(); X = load(); CL = X['CL']; C = len(CL); lab = np.where(X['y'] >= 0)[0]; out = A + 'speakers_ai.json'
     print('أسطر %d · موسوم %d في %d حلقة · شخصيات %d' % (len(X['N']), len(lab), len(set(X['N'][lab])), C - 2), flush=True)
     old = rd(out) if os.path.exists(out) else {}; ev = old.get('eval')
+    if ev and 'cal' not in ev: ev = None
     if '--eval' in sys.argv or not ev:
         P = np.zeros((len(lab), C), np.float32); G = X['N'][lab]
         # كل حلقة تُحفظ فور انتهائها في work/، فإن توقف القياس يكمل من حيث وصل. يبدأ من جديد إن تغيّرت التسميات
-        sig = zlib.crc32(X['y'].tobytes() + X['NR'].tobytes() + X['ON'].tobytes() + X['AB'].tobytes() + json.dumps(CONF).encode()); os.makedirs('work/speaker_eval', exist_ok=True)
+        sig = zlib.crc32(X['y'].astype(np.int32).tobytes() + b''.join(np.round(X[k] * 100).astype(np.int32).tobytes() for k in ('NR', 'ON', 'AB')) + json.dumps(CONF).encode()); os.makedirs('work/speaker_eval', exist_ok=True)
         for e in sorted(set(G.tolist())):
             cf = 'work/speaker_eval/%08x_%03d.npy' % (sig, e)
             if os.path.exists(cf): P[G == e] = np.load(cf)
@@ -116,16 +126,23 @@ def main():
         r, yy = P.argmax(1), X['y'][lab]; c, nm, q = r == yy, yy < C - 2, P.max(1)
         # من لم يحدد له الفريق أي سطر خارج الحلقة المخفية: صوته مستنتج من الصورة وحدها، فله عتبة أعلى
         new = np.array([a < C - 2 and not ((yy == a) & (G != e)).any() for a, e in zip(r, G)]); old = (r != C - 2) & ~new
-        ev = dict(lines=int(len(lab)), episodes=len(set(G.tolist())), acc=round(float(c.mean()), 3), accNamed=round(float(c[nm].mean()), 3), thr=thresholds(c[old], q[old]), thrNew=thresholds(c[new], q[new]), linesNew=int(new.sum()))
-        print('حلقة جديدة:', ev, flush=True)
-    P = run(X, lab); r, q = P.argmax(1), P.max(1); E = collections.defaultdict(dict); ids = sorted({CL[k] for k in r if k != C - 2}); pos = {c: i for i, c in enumerate(ids)}
-    for i in range(len(r)):
-        if X['y'][i] < 0 and r[i] != C - 2 and q[i] >= .3: E[str(X['N'][i])][X['K'][i]] = [pos[CL[r[i]]], int(round(float(q[i]) * 100))]
+        ev = dict(lines=int(len(lab)), episodes=len(set(G.tolist())), acc=round(float(c.mean()), 3), accNamed=round(float(c[nm].mean()), 3), thr=thresholds(c[old], q[old]), thrNew=thresholds(c[new], q[new]), linesNew=int(new.sum()),
+                  cal=calib(c[old], q[old]), calNew=calib(c[new], q[new]),
+                  # قياس كل صوت: كم سطراً من أسطره عرفه النموذج حين أُخفيت حلقته
+                  acc1={CL[k]: [int(c[yy == k].sum()), int((yy == k).sum())] for k in sorted(set(yy.tolist())) if k != C - 2},
+                  # تحديدات يخالفها النموذج بثقة عالية: تستحق إعادة الاستماع
+                  doubt=[[int(G[i]), X['K'][lab[i]], CL[yy[i]], CL[r[i]], int(round(float(q[i]) * 100))] for i in np.argsort(-q) if not c[i] and yy[i] != C - 2 and r[i] != C - 2 and q[i] > .85])
+        print('حلقة جديدة:', {k: v for k, v in ev.items() if k not in ('cal', 'calNew', 'acc1', 'doubt')}, 'تحديدات تستحق المراجعة:', len(ev['doubt']), flush=True)
+    P = run(X, lab); r, q = P.argmax(1), P.max(1); E = collections.defaultdict(dict); Q = P.copy(); Q[:, C - 2] = 0; top = np.argsort(-Q, 1)[:, :3]; pq = np.round(np.take_along_axis(Q, top, 1) * 100).astype(int)
+    todo = np.where((X['y'] < 0) & (pq[:, 0] >= 1))[0]; ids = sorted({CL[k] for k in r if k != C - 2} | {CL[k] for i in todo for k, v in zip(top[i], pq[i]) if v >= 2}); pos = {c: i for i, c in enumerate(ids)}
+    for i in todo:      # الأول وثقته، ثم بديلان إن لم يكن واثقاً
+        v = [x for k, p in list(zip(top[i], pq[i]))[:1 if pq[i, 0] >= 90 else 3] if p >= 2 and CL[k] in pos for x in (pos[CL[k]], int(p))]
+        if v: E[str(X['N'][i])][X['K'][i]] = v
     heard = {c: (X['y'][lab] == CL.index(c)).any() for c in ids}
     un = collections.Counter(); ue = collections.defaultdict(collections.Counter)
     for n, e in E.items():
         for v in e.values():
-            if not heard[ids[v[0]]]: un[ids[v[0]]] += 1; ue[n][ids[v[0]]] += 1
+            if v[1] >= 30 and not heard[ids[v[0]]]: un[ids[v[0]]] += 1; ue[n][ids[v[0]]] += 1
     # أنفع الحلقات للتحديد: التي تجمع أكثر الأصوات غير المسموعة نصيباً من كل الأسطر
     done, rec = set(), []
     for _ in range(6):
@@ -133,9 +150,9 @@ def main():
         w = [c for c, k in ue[b].most_common() if k >= 5 and c not in done]; rec.append([int(b), w[:6]]); done |= set(w)
     d = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))
     with open(out, 'w', encoding='utf-8', newline='\n') as f:
-        f.write('{"schemaVersion":1,"note":' + d('اقتراح المتحدث لكل سطر لم يحدده الفريق: الحلقة ← الثانية ← [رقم الشخصية في ids، الثقة ٪]. يكتبه scripts/speaker_learn.py') + ',"eval":' + d(ev) + ',\n"heard":' + d([int((X['y'][lab] == CL.index(c)).sum()) for c in ids]) + ',\n"next":' + d(rec) + ',\n"ids":' + d(ids) + ',"episodes":{\n' + ',\n'.join('"%s":%s' % (n, d(E[n])) for n in sorted(E, key=int)) + '}}\n')
+        f.write('{"schemaVersion":1,"note":' + d('اقتراح المتحدث لكل سطر لم يحدده الفريق: الحلقة ← الثانية ← [رقم الشخصية في ids، الثقة ٪، ثم بديلان بثقتهما إن لم يكن واثقاً]. يكتبه scripts/speaker_learn.py') + ',"eval":' + d(ev) + ',\n"heard":' + d([int((X['y'][lab] == CL.index(c)).sum()) for c in ids]) + ',\n"next":' + d(rec) + ',\n"ids":' + d(ids) + ',"episodes":{\n' + ',\n'.join('"%s":%s' % (n, d(E[n])) for n in sorted(E, key=int)) + '}}\n')
     th = {h: (ev[k].get('90') or dict(p=2))['p'] for h, k in ((True, 'thr'), (False, 'thrNew'))}
-    g = [v[1] / 100 >= th[bool(heard[ids[v[0]]])] for e in E.values() for v in e.values()]
+    g = [v[1] / 100 >= th[bool(heard[ids[v[0]]])] for e in E.values() for v in e.values() if v[1] >= 30]
     print('كُتب %d اقتراحاً، منها %d بثقة تكفي لدقة 90٪ · %d ثانية' % (len(g), sum(g), time.time() - t0))
     print('أصوات لم يحدد لها الفريق أي سطر: %d شخصية، %d سطراً. أنفع الحلقات للتحديد:\n  %s' % (len(un), sum(un.values()), '\n  '.join('%d (%s)' % (b, '، '.join(w)) for b, w in rec)))
 

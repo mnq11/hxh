@@ -27,14 +27,19 @@ function name(id){ if(!id) return ''; if(id==='OTHER') return 'أصوات أخر
 function counts(){ const c={}; const m=merged(); Object.keys(m).forEach(k=>{ const n=+k.split('|')[0]; c[n]=(c[n]||0)+1; }); return c; }
 /* اقتراح السطر {id,p,ok}: ok = ثقته بلغت العتبة التي أصابت 90٪ حين أُخفيت كل حلقة موسومة كاملة */
 const aiThr=heard=>{ const t=AI.eval[heard?'thr':'thrNew']; return t&&t['90']?t['90'].p*100:101; };   // من لم يُحدَّد له سطر بعد: عتبته أعلى
-function aiOf(n,k){ const v=AI&&AI.episodes[n]&&AI.episodes[n][k]; if(!v) return null; const id=AI.ids[v[0]], off=offEp(n,id); return {id,p:v[1],off,ok:!off&&v[1]>=aiThr(AI.heard[v[0]]>0)}; }
+function aiOf(n,k){ const v=AI&&AI.episodes[n]&&AI.episodes[n][k]; if(!v||v[1]<30) return null; const id=AI.ids[v[0]], off=offEp(n,id); return {id,p:v[1],off,ok:!off&&v[1]>=aiThr(AI.heard[v[0]]>0)}; }
 /* من يظهر على الشاشة (بصمات الأشخاص، data/ep_seen.json): من لا يظهر في الحلقة لا يُقترح بثقة، وشريط الأشخاص يبدأ بمن يظهر فيها */
 const SNC={};
 function seenIn(n){ if(SNC[n]) return SNC[n]; const S=window.HXH_SEEN, L=S?S.of(n):[]; if(!L.length) return null; return SNC[n]=new Map(L.map(o=>[o.id,o])); }
 const offEp=(n,id)=>{ const m=id&&id[0]!=='#'&&seenIn(n); return !!m&&!m.has(id); };
 function sceneOf(r,pad){ const m=seenIn(r.n); if(!m) return []; const e=ENDS[tk(r.t)]||r.t+3, out=[]; m.forEach((o,id)=>{ let v=0; o.s.forEach(([a,b])=>{ v+=Math.max(0,Math.min(b,e+pad)-Math.max(a,r.t-pad)); }); if(v>0) out.push([id,v]); }); return out.sort((a,b)=>b[1]-a[1]).map(x=>x[0]); }
 const scene=r=>{ const a=sceneOf(r,.5); return a.length?a:sceneOf(r,6); };
-window.HXH_SPK={aiOf,load,get,getB:(n,t)=>get(n,t,1),set:setSp,name,merged,SPECIAL};
+/* ما حُدِّد هنا ولم يصل إلى الملف بعد */
+const pending=()=>{ const l=local(); return Object.keys(l).filter(k=>(l[k]||'')!==(BASE[k]||'')).length; };
+function exportFile(){ const m=merged(), eps={}; Object.keys(m).forEach(k=>{ const [n,t]=k.split('|'); (eps[n]=eps[n]||{})[t]=m[k]; });
+    const blob=new Blob([JSON.stringify({schemaVersion:1,note:'المتحدث لكل سطر حوار: الحلقة ← الثانية ← معرّف الشخصية (أو #n الراوي، #crowd عدة متحدثين، #unk غير معروف)',episodes:eps},null,1)],{type:'application/json'});
+    const a=D.createElement('a'); a.href=URL.createObjectURL(blob); a.download='speakers.json'; D.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+window.HXH_SPK={ai:()=>AI,put,sk:r=>sk(r),expand:x=>expand(x),pending,exportFile,aiOf,load,get,getB:(n,t)=>get(n,t,1),set:setSp,name,merged,SPECIAL};
 
 
 /* دقة الصوت لكل متحدث (ترك-واحد-خارجاً على تحديداتك) وأكثر التباسين */
@@ -360,7 +365,8 @@ function chipHtml(id,i){
 }
 function sgThumb(id){ try{ if(!id||id[0]==='#') return ''; const c=X(), e=c.E[id]; const t=e?c.thumb(e,'who-img'):''; return t?`<span class="who-th sp-sth">${t}</span>`:''; }catch(_){ return ''; } }
 /* لا اقتراح قوي للسطر: وجوه من يظهر في مشهده، والضغط على الوجه يحدده */
-function faces(r,not){ const L=scene(r).filter(id=>id!==not).slice(0,4); return L.length?`<span class="sp-fs" role="group" aria-label="على الشاشة عند هذا السطر">${L.map(id=>`<button type="button" class="sp-fc" data-a="pick" data-id="${esc(id)}" title="على الشاشة: ${esc(name(id))}. اضغط لتحديده" aria-label="حدّد ${esc(name(id))}">${sgThumb(id)||esc(name(id))}</button>`).join('')}</span>`:''; }
+const alts=r=>{ const v=AI&&AI.episodes[r.n]&&AI.episodes[r.n][sk(r)]||[], o=[]; for(let i=0;i<v.length;i+=2) if(v[i+1]>=15&&AI.ids[v[i]][0]!=='#') o.push(AI.ids[v[i]]); return o; };
+function faces(r,not){ const L=[...new Set(alts(r).concat(scene(r)))].filter(id=>id!==not).slice(0,4); return L.length?`<span class="sp-fs" role="group" aria-label="مرشحون لهذا السطر">${L.map(id=>`<button type="button" class="sp-fc" data-a="pick" data-id="${esc(id)}" title="${esc(name(id))}. اضغط لتحديده" aria-label="حدّد ${esc(name(id))}">${sgThumb(id)||esc(name(id))}</button>`).join('')}</span>`:''; }
 function rowHtml(r,i){
   const w=W(), id=g(r), vs=VS&&VS.sug&&VS.sug[sk(r)], ai=vs?null:aiOf(r.n,sk(r)), sg=SUG[sk(r)]||vs||(ai&&ai.id); const kd=w.kindOf(r.n,r.t,r.x);
   const who=id?`<button type="button" class="sp-w" data-a="clr" title="امسح التحديد">${esc(name(id))} ✕</button>`:(sg?`<button type="button" class="sp-s${SUG[sk(r)]?'':' vs'}${!SUG[sk(r)]&&!vs?' lo':''}" data-a="acc" title="${SUG[sk(r)]?'اقتراح من النص: اضغط لقبوله':VS&&VS.ai&&(!vs||VS.ai.has(sk(r)))?(vs?'من صوته ومن يظهر في المشهد: اضغط لقبوله':ai&&ai.off?'صوته قريب، لكنه لا يظهر في لقطات الحلقة: استمع قبل قبوله':'ترجيح ضعيف من الصوت والمشهد: استمع قبل قبوله'):(VS&&VS.face&&VS.face.has(sk(r))?'اقتراح من الصوت والصورة وشخصيات الحلقة (مُقاس على تحديداتك): اضغط لقبوله':'اقتراح من تشابه الصوت (مُقاس على تحديداتك): اضغط لقبوله')}">${sgThumb(sg)}<span class="sp-sn">${SUG[sk(r)]?'اقتراح':VS&&VS.ai&&(!vs||VS.ai.has(sk(r)))?(vs?'أظنه':'ربما'):(VS&&VS.face&&VS.face.has(sk(r))?'يشبه صوته وصورته':'يشبه صوته')}: ${esc(name(sg))} ✓</span></button>`:'<span class="sp-no">— غير محدد</span>')+(SUG[sk(r)]||vs||kd==='n'?'':faces(r,sg));
@@ -419,6 +425,7 @@ function draw(){
     <div class="sp-dock" id="sp-dock">${ST.v?'<div class="sp-vwrap"><div id="sp-vslot" class="sp-vslot"></div><p class="sp-vh muted" id="sp-vh">R إعادة السطر · J/K السابق والتالي · مسافة تشغيل/إيقاف</p></div>':''}<div class="sp-side"><div class="sp-now" id="sp-now" role="group" aria-label="من على الشاشة عند السطر الحالي" hidden></div><div class="sp-cast" id="sp-cast" role="group" aria-label="من المتحدث؟ اختر اسماً">${CAST.map(chipHtml).join('')}${Object.keys(SPECIAL).map((id,k)=>chipHtml(id,CAST.length+k)).join('')}</div></div></div>
     <div class="nr-find sp-find"><input type="search" id="sp-q" placeholder="أضف شخصية أخرى إلى الشريط…" aria-label="أضف شخصية إلى شريط المتحدثين" autocomplete="off"><div class="nr-res" id="sp-res"></div></div>
     <p class="sp-vm" role="status">${vmsg} <button class="btn" type="button" id="sp-rv">أعِد حساب الاقتراحات الصوتية</button></p>
+    <p class="sp-vm">تريد رفع الدقة بأقل عدد من الأسطر؟ <a href="#/voices">صفحة بصمات الأصوات</a> تختار لك الأسطر التي يحتار فيها المحرك في كل حلقة.</p>
     ${perHtml()}${calibHtml()}
     <p class="cr-act">${nVs?`<button class="btn" type="button" id="sp-accv">${VS&&VS.ai?'قبول كل «أظنه»':'قبول الاقتراحات الصوتية'} (${nVs})</button>`:''}${nSug?`<button class="btn" type="button" id="sp-acc">قبول الاقتراحات الآلية (${nSug})</button>`:''}<button class="btn" type="button" id="sp-clr">امسح تحديدات هذه الحلقة</button>
       <span class="muted">${ST.armed?'المحدَّد الآن: <b>'+esc(name(ST.armed))+'</b>':'اختر متحدثاً من الشريط أعلاه (مفاتيح 1–9)'}</span></p>
@@ -435,14 +442,17 @@ function draw(){
 function refreshRow(li){
   const i=+li.dataset.i, r=ROWS[i]; const t=document.createElement('div'); t.innerHTML=rowHtml(r,i); li.className=t.firstChild.className; li.querySelector('.sp-who').innerHTML=t.firstChild.querySelector('.sp-who').innerHTML; drawProg();
 }
-function assign(li,id){ const i=+li.dataset.i, r=ROWS[i]; const w=W(); const prev=g(r);
+/* حفظ متحدث لسطر، مع ضبط علامة الراوي */
+function put(r,id){ const w=W(), prev=g(r);
   setSp(r.n,r.t,id||'',r.h);
-  if(r.dash){ refreshRow(li); return; }
+  if(r.dash) return;
   const kd=w.kindOf(r.n,r.t,r.x);
   if(id==='#n'){ if(kd!=='n') w.kindSet(r.n,r.t,r.x,'n'); }
   else if(id&&kd==='n') w.kindSet(r.n,r.t,r.x,'');          // فكرة/كلام شخصية لا راوٍ
   else if(!id&&prev==='#n'&&kd==='n') w.kindSet(r.n,r.t,r.x,w.nextKind(r.n,r.t,r.x));
-  refreshRow(li); }
+}
+function assign(li,id){ const i=+li.dataset.i, r=ROWS[i];
+  put(r,id); refreshRow(li); }
 function advance(li){ if(!ST.adv) return; let n=li.nextElementSibling; while(n&&n.classList.contains('done')) n=n.nextElementSibling; if(n){ seeRow(n); n.querySelector('.sp-x').focus({preventScroll:true}); } }
 function wire(){
   const R=D.querySelector('.spk'); if(!R) return; const E=X().E;
@@ -473,9 +483,7 @@ function wire(){
   R.querySelector('#sp-accv')&&R.querySelector('#sp-accv').addEventListener('click',()=>{ const sg=Object.assign({},VS&&VS.sug||{}); let c=0; ROWS.forEach((r,i)=>{ const s=sg[sk(r)]; if(s&&!g(r)&&!SUG[sk(r)]){ const li=R.querySelector('.sp-r[data-i="'+i+'"]'); if(li){ assign(li,s); c++; } } }); msg('قُبل '+c+' اقتراحاً صوتياً. اضغط «أعِد حساب» لتحديث الاقتراحات.'); });
   R.querySelector('#sp-acc')&&R.querySelector('#sp-acc').addEventListener('click',()=>{ let c=0; ROWS.forEach(r=>{ const s=SUG[sk(r)]; if(s&&!g(r)){ const li=R.querySelector('.sp-r[data-i="'+ROWS.indexOf(r)+'"]'); if(li){ assign(li,s); c++; } } }); msg('قُبل '+c+' اقتراحاً.'); });
   R.querySelector('#sp-clr').addEventListener('click',()=>{ if(!ROWS.some(r=>g(r))) return; if(!confirm('تمسح كل تحديدات الحلقة '+ST.ep+' على هذا المتصفح؟')) return; ROWS.forEach(r=>{ if(g(r)) setSp(r.n,r.t,'',r.h); }); const y=scrollY; draw(); scrollTo(0,y); });
-  R.querySelector('#sp-exp').addEventListener('click',()=>{ const m=merged(), eps={}; Object.keys(m).forEach(k=>{ const [n,t]=k.split('|'); (eps[n]=eps[n]||{})[t]=m[k]; });
-    const blob=new Blob([JSON.stringify({schemaVersion:1,note:'المتحدث لكل سطر حوار: الحلقة ← الثانية ← معرّف الشخصية (أو #n الراوي، #crowd عدة متحدثين، #unk غير معروف)',episodes:eps},null,1)],{type:'application/json'});
-    const a=D.createElement('a'); a.href=URL.createObjectURL(blob); a.download='speakers.json'; D.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); msg('نُزّل الملف.'); });
+  R.querySelector('#sp-exp').addEventListener('click',()=>{ exportFile(); msg('نُزّل الملف.'); });
   R.querySelector('#sp-imp').addEventListener('change',async ev=>{ const f=ev.target.files&&ev.target.files[0]; if(!f) return;
     try{ const j=JSON.parse(await f.text()); if(!j||typeof j.episodes!=='object') throw 0; const l=local(); let c=0;
       Object.keys(j.episodes).forEach(n=>Object.keys(j.episodes[n]||{}).forEach(t=>{ const id=j.episodes[n][t]; if(id&&(SPECIAL[id]||E[id])&&/^\d+(\.\d+)?b?$/.test(t)){ l[n+'|'+(+t.replace('b','')).toFixed(1)+(t.slice(-1)==='b'?'b':'')]=id; c++; } }));
