@@ -27,7 +27,13 @@ function name(id){ if(!id) return ''; if(id==='OTHER') return 'أصوات أخر
 function counts(){ const c={}; const m=merged(); Object.keys(m).forEach(k=>{ const n=+k.split('|')[0]; c[n]=(c[n]||0)+1; }); return c; }
 /* اقتراح السطر {id,p,ok}: ok = ثقته بلغت العتبة التي أصابت 90٪ حين أُخفيت كل حلقة موسومة كاملة */
 const aiThr=heard=>{ const t=AI.eval[heard?'thr':'thrNew']; return t&&t['90']?t['90'].p*100:101; };   // من لم يُحدَّد له سطر بعد: عتبته أعلى
-function aiOf(n,k){ const v=AI&&AI.episodes[n]&&AI.episodes[n][k]; return v?{id:AI.ids[v[0]],p:v[1],ok:v[1]>=aiThr(AI.heard[v[0]]>0)}:null; }
+function aiOf(n,k){ const v=AI&&AI.episodes[n]&&AI.episodes[n][k]; if(!v) return null; const id=AI.ids[v[0]], off=offEp(n,id); return {id,p:v[1],off,ok:!off&&v[1]>=aiThr(AI.heard[v[0]]>0)}; }
+/* من يظهر على الشاشة (بصمات الأشخاص، data/ep_seen.json): من لا يظهر في الحلقة لا يُقترح بثقة، وشريط الأشخاص يبدأ بمن يظهر فيها */
+const SNC={};
+function seenIn(n){ if(SNC[n]) return SNC[n]; const S=window.HXH_SEEN, L=S?S.of(n):[]; if(!L.length) return null; return SNC[n]=new Map(L.map(o=>[o.id,o])); }
+const offEp=(n,id)=>{ const m=id&&id[0]!=='#'&&seenIn(n); return !!m&&!m.has(id); };
+function sceneOf(r,pad){ const m=seenIn(r.n); if(!m) return []; const e=ENDS[tk(r.t)]||r.t+3, out=[]; m.forEach((o,id)=>{ let v=0; o.s.forEach(([a,b])=>{ v+=Math.max(0,Math.min(b,e+pad)-Math.max(a,r.t-pad)); }); if(v>0) out.push([id,v]); }); return out.sort((a,b)=>b[1]-a[1]).map(x=>x[0]); }
+const scene=r=>{ const a=sceneOf(r,.5); return a.length?a:sceneOf(r,6); };
 window.HXH_SPK={aiOf,load,get,getB:(n,t)=>get(n,t,1),set:setSp,name,merged,SPECIAL};
 
 
@@ -330,27 +336,34 @@ function suggestions(rows){
 }
 function castFor(n,rows){
   const E=X().E, c={}; const add=(id,wgt)=>{ if(id&&E[id]&&E[id].ty==='character') c[id]=(c[id]||0)+wgt; };
-  const cm={}; rows.forEach(r=>{ MT&&MT(r).forEach(id=>{ cm[id]=(cm[id]||0)+1; }); }); Object.keys(cm).forEach(id=>add(id,cm[id]));
-  rows.forEach(r=>{ const a=aiOf(n,sk(r)); if(a) add(a.id,a.ok?1:.3); });
+  const cm={}; rows.forEach(r=>{ MT&&MT(r).forEach(id=>{ cm[id]=(cm[id]||0)+1; }); });
+  /* الأساس من يظهر على الشاشة في الحلقة. ذِكر الاسم في الحوار يرجّح من يظهر، ولا يُدخل من لا يظهر */
+  const sn=seenIn(n); if(sn) sn.forEach((o,id)=>add(id,1+2*Math.log2(1+o.n)));
+  Object.keys(cm).forEach(id=>{ if(!sn) add(id,cm[id]); else if(sn.has(id)) add(id,Math.min(cm[id],6)*.5); });
+  rows.forEach(r=>{ const a=aiOf(n,sk(r)); if(a&&!a.off) add(a.id,a.ok?1:.3); });
   const m=merged(); const glob={};
   Object.keys(m).forEach(k=>{ const id=m[k]; if(E[id]) glob[id]=(glob[id]||0)+1; if(+k.split('|')[0]===n) add(id,50); });
   /* شخصيات الحلقة نفسها («الشخصيات في هذه الحلقة»): تُضاف إن دعمها الحوار أو ارتباطها في ملخص الويكي (مرتان فأكثر) أو حكم الفريق بالمشاهدة، حتى لو لم يُذكر اسمها في الحوار */
   CASTSRC={};
   try{ const ctx=X(), ep=E['Episode '+n+' (2011)']; if(ep&&ctx.charactersIn){ const wk=(ctx.epWiki&&ctx.epWiki(n))||{}, vd=(ctx.epVerdict&&ctx.epVerdict(n))||{};
-    ctx.charactersIn(ep).ids.forEach(id=>{ if(!E[id]||E[id].ty!=='character') return; const yes=vd[id]==='yes', sup=cm[id]||wk[id]>=2||yes; if(!sup) return;
-      add(id,2+Math.min(wk[id]||0,8)*0.5+(yes?3:0)); if(!cm[id]&&!(c[id]>=50)) CASTSRC[id]=yes?'team':'wiki'; }); } }catch(e){ console.warn('cast',e); }
+    ctx.charactersIn(ep).ids.forEach(id=>{ if(!E[id]||E[id].ty!=='character') return; const yes=vd[id]==='yes', sup=sn?sn.has(id)||yes:cm[id]||wk[id]>=2||yes; if(!sup) return;
+      add(id,2+Math.min(wk[id]||0,8)*0.5+(yes?3:0)); if(!(sn&&sn.has(id))&&!cm[id]&&!(c[id]>=50)) CASTSRC[id]=yes?'team':'wiki'; }); } }catch(e){ console.warn('cast',e); }
   if(Object.keys(c).length<5) Object.keys(glob).sort((a,b)=>glob[b]-glob[a]).slice(0,6).forEach(id=>add(id,0.4));   /* الأكثر تسمية عالمياً: احتياطي للحلقات قليلة الشخصيات فقط، حتى لا يظهر من غاب عن الحلقة */
   getEx().forEach(id=>add(id,1.5)); ST.extra.forEach(id=>add(id,2));
-  return Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,22);
+  return Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,24);
 }
+function nowHtml(){ const r=ROWS[ST.cur]; if(!r||!seenIn(ST.ep)) return ''; const L=scene(r).slice(0,6); return `<b>على الشاشة عند ${W().fmt(r.t)}</b>${L.length?L.map(id=>chipHtml(id,99)).join(''):'<span class="muted">لا أحد سمّيناه في هذا المشهد.</span>'}`; }
+function drawNow(){ const b=D.getElementById('sp-now'); if(b){ b.innerHTML=nowHtml(); b.hidden=!b.innerHTML; } }
 function chipHtml(id,i){
-  const ctx=X(), sp=id[0]==='#'; const e=sp?null:ctx.E[id];
-  return `<button type="button" class="sp-c${ST.armed===id&&!(ST.listen&&ST.v)?' on':''}" data-id="${esc(id)}" aria-pressed="${ST.armed===id&&!(ST.listen&&ST.v)}" title="${(CASTSRC[id]==='wiki'?'ضمن شخصيات الحلقة (ملخص الويكي)؛ لم يُذكر اسمه في الحوار. ':CASTSRC[id]==='team'?'أكّد الفريق ظهورها في الحلقة. ':'')+(i<9?'مفتاح '+(i+1):'')}">${sp?'':`<span class="who-th">${ctx.thumb(e,'who-img')}</span>`}<span>${esc(name(id))}</span>${i<9?`<kbd>${i+1}</kbd>`:''}</button>`;
+  const ctx=X(), sp=id[0]==='#', so=!sp&&seenIn(ST.ep)&&seenIn(ST.ep).get(id); const e=sp?null:ctx.E[id];
+  return `<button type="button" class="sp-c${ST.armed===id&&!(ST.listen&&ST.v)?' on':''}" data-id="${esc(id)}" aria-pressed="${ST.armed===id&&!(ST.listen&&ST.v)}" title="${(so?'يظهر في '+so.n+' من لقطات الحلقة. ':CASTSRC[id]==='wiki'?'ضمن شخصيات الحلقة (ملخص الويكي)؛ لم يُذكر اسمه في الحوار. ':CASTSRC[id]==='team'?'أكّد الفريق ظهورها في الحلقة. ':'')+(i<9?'مفتاح '+(i+1):'')}">${sp?'':`<span class="who-th">${ctx.thumb(e,'who-img')}</span>`}<span>${esc(name(id))}</span>${i<9?`<kbd>${i+1}</kbd>`:''}</button>`;
 }
 function sgThumb(id){ try{ if(!id||id[0]==='#') return ''; const c=X(), e=c.E[id]; const t=e?c.thumb(e,'who-img'):''; return t?`<span class="who-th sp-sth">${t}</span>`:''; }catch(_){ return ''; } }
+/* لا اقتراح قوي للسطر: وجوه من يظهر في مشهده، والضغط على الوجه يحدده */
+function faces(r,not){ const L=scene(r).filter(id=>id!==not).slice(0,4); return L.length?`<span class="sp-fs" role="group" aria-label="على الشاشة عند هذا السطر">${L.map(id=>`<button type="button" class="sp-fc" data-a="pick" data-id="${esc(id)}" title="على الشاشة: ${esc(name(id))}. اضغط لتحديده" aria-label="حدّد ${esc(name(id))}">${sgThumb(id)||esc(name(id))}</button>`).join('')}</span>`:''; }
 function rowHtml(r,i){
   const w=W(), id=g(r), vs=VS&&VS.sug&&VS.sug[sk(r)], ai=vs?null:aiOf(r.n,sk(r)), sg=SUG[sk(r)]||vs||(ai&&ai.id); const kd=w.kindOf(r.n,r.t,r.x);
-  const who=id?`<button type="button" class="sp-w" data-a="clr" title="امسح التحديد">${esc(name(id))} ✕</button>`:(sg?`<button type="button" class="sp-s${SUG[sk(r)]?'':' vs'}${!SUG[sk(r)]&&!vs?' lo':''}" data-a="acc" title="${SUG[sk(r)]?'اقتراح من النص: اضغط لقبوله':VS&&VS.ai&&(!vs||VS.ai.has(sk(r)))?(vs?'من صوته ومن يظهر في المشهد: اضغط لقبوله':'ترجيح ضعيف من الصوت والمشهد: استمع قبل قبوله'):(VS&&VS.face&&VS.face.has(sk(r))?'اقتراح من الصوت والصورة وشخصيات الحلقة (مُقاس على تحديداتك): اضغط لقبوله':'اقتراح من تشابه الصوت (مُقاس على تحديداتك): اضغط لقبوله')}">${sgThumb(sg)}<span class="sp-sn">${SUG[sk(r)]?'اقتراح':VS&&VS.ai&&(!vs||VS.ai.has(sk(r)))?(vs?'أظنه':'ربما'):(VS&&VS.face&&VS.face.has(sk(r))?'يشبه صوته وصورته':'يشبه صوته')}: ${esc(name(sg))} ✓</span></button>`:'<span class="sp-no">— غير محدد</span>');
+  const who=id?`<button type="button" class="sp-w" data-a="clr" title="امسح التحديد">${esc(name(id))} ✕</button>`:(sg?`<button type="button" class="sp-s${SUG[sk(r)]?'':' vs'}${!SUG[sk(r)]&&!vs?' lo':''}" data-a="acc" title="${SUG[sk(r)]?'اقتراح من النص: اضغط لقبوله':VS&&VS.ai&&(!vs||VS.ai.has(sk(r)))?(vs?'من صوته ومن يظهر في المشهد: اضغط لقبوله':ai&&ai.off?'صوته قريب، لكنه لا يظهر في لقطات الحلقة: استمع قبل قبوله':'ترجيح ضعيف من الصوت والمشهد: استمع قبل قبوله'):(VS&&VS.face&&VS.face.has(sk(r))?'اقتراح من الصوت والصورة وشخصيات الحلقة (مُقاس على تحديداتك): اضغط لقبوله':'اقتراح من تشابه الصوت (مُقاس على تحديداتك): اضغط لقبوله')}">${sgThumb(sg)}<span class="sp-sn">${SUG[sk(r)]?'اقتراح':VS&&VS.ai&&(!vs||VS.ai.has(sk(r)))?(vs?'أظنه':'ربما'):(VS&&VS.face&&VS.face.has(sk(r))?'يشبه صوته وصورته':'يشبه صوته')}: ${esc(name(sg))} ✓</span></button>`:'<span class="sp-no">— غير محدد</span>')+(SUG[sk(r)]||vs||kd==='n'?'':faces(r,sg));
   return `<li class="sp-r${id?' done':''}${kd?' k-'+kd:''}${ST.cur===i?' cur':''}" data-i="${i}" data-t="${r.t}" data-h="${r.h||0}"><span class="sp-t">${r.dash&&r.h?'<span class="sp-h2" title="النصف الثاني من سطر يتكلم فيه شخصان">↳ الثاني</span>':ST.v?`<button type="button" class="sp-p" data-a="play" title="شغّل هذا السطر في الفيديو أعلاه" aria-label="شغّل السطر عند ${w.fmt(r.t)}"><span dir="ltr">▶ ${w.fmt(r.t)}</span></button>`:`<span dir="ltr">${w.fmt(r.t)}</span>`}<a class="sp-o" href="#/watch/${r.n}/${Math.max(0,Math.floor(r.t-1))}" title="افتح في صفحة المشاهدة" aria-label="افتح في صفحة المشاهدة">↗</a></span>
     <button type="button" class="sp-x" data-a="set" dir="auto">${esc(r.x.replace(/\n/g,' ⏎ '))}</button><span class="sp-who">${who}</span></li>`;
 }
@@ -377,7 +390,7 @@ function cueTo(i,play){ const r=ROWS[i], v=ST.v; if(!r||!v) return; ST.stop=(END
   if(v.readyState>=1) go(); else v.addEventListener('loadedmetadata',go,{once:true}); }
 function seeRow(li){ const d=D.getElementById('sp-dock'), b=d?d.getBoundingClientRect().bottom:0, r=li.getBoundingClientRect(), lim=innerHeight-(innerWidth<=700?80:20);
   if(r.top<b+8||r.bottom>lim) window.scrollBy({top:r.top-(b+Math.min(120,(lim-b)/3)),behavior:'smooth'}); }
-function setCur(i,play,noScroll){ const o=liOf(ST.cur); if(o) o.classList.remove('cur'); ST.cur=i; const li=liOf(i); if(li){ li.classList.add('cur'); if(!noScroll) seeRow(li); } if(i>=0) cueTo(i,play); }
+function setCur(i,play,noScroll){ const o=liOf(ST.cur); if(o) o.classList.remove('cur'); ST.cur=i; const li=liOf(i); if(li){ li.classList.add('cur'); if(!noScroll) seeRow(li); } drawNow(); if(i>=0) cueTo(i,play); }
 function nextTodo(from){ for(let k=from+1;k<ROWS.length;k++){ if(!g(ROWS[k])) return k; } return -1; }
 function assignCur(id){ const R=D.querySelector('.spk'); const m=R&&R.querySelector('#sp-msg');
   if(ST.cur<0||!ROWS[ST.cur]){ if(m) m.textContent='اضغط ▶ على سطر أولاً.'; return; }
@@ -391,7 +404,7 @@ function draw(){
   if(ST.armed&&!CAST.includes(ST.armed)&&!SPECIAL[ST.armed]) ST.armed='';
   ensureVideo(); if(ST.cur<0||ST.cur>=ROWS.length) ST.cur=Math.max(0,nextTodo(-1)); if(ST.cur<0||ST.cur>=ROWS.length) ST.cur=0;
   const e=w.epE(ST.ep); const nSug=ROWS.filter(r=>!g(r)&&SUG[sk(r)]).length; const nVs=VS&&VS.sug?ROWS.filter(r=>!g(r)&&!SUG[sk(r)]&&VS.sug[sk(r)]).length:0;
-  const vmsg=VS&&VS.ai?`<span>الاقتراحات من صوت السطر ومن يظهر في مشهده، بعد تعلّم أصوات الشخصيات من كل الحلقات. «أظنه»: أصابت نحو 90٪ حين جُرّبت على ${AI.eval.episodes} حلقة حدّدتم متحدثيها وأُخفيت أسماؤهم. «ربما»: أضعف، فاستمع قبل قبولها. بعد تحديد أسطر جديدة وتصدير الملف شغّل <code dir="ltr">python scripts/speaker_learn.py</code> لتتحسن الاقتراحات.</span>`:(!VOICE&&!V2[ST.ep])?'<span class="muted">مقارنة الصوت غير متاحة: لا ملف بصمة لهذه الحلقة (شغّل <code dir="ltr">python3 -I scripts/voice_features.py</code>).</span>':VS.state==='ok'?`<span>مقارنة الصوت: أقترح فقط ما يتطابق بثقة عالية وتُثبت دقتُه على تحديداتك (ولا أقترح لصوت بعيد عن كل المتحدثين المعروفين) — الدقة المقاسة ${Math.round(VS.prec*100)}٪ على ${VS.cnt} تنبؤاً مؤكَّداً.${!FA[ST.ep]?' بصمة الصورة لم تُحسب لهذه الحلقة بعد، فالاقتراح هنا بالصوت وحده.':''}${VS.fcnt&&FA[ST.ep]?` ومع مقارنة LDA وبصمة الصورة وشخصيات الحلقة في الويكي: ${Math.round(VS.fprec*100)}٪ على ${VS.fcnt} تنبؤاً${VS.fadd?`، وأضافت ${VS.fadd} اقتراحاً`:''}.`:''} ${nVs?'':'لا اقتراحات جديدة الآن.'}</span>`:`<span class="muted">مقارنة الصوت متوقفة: ${esc(VS.need||'')}${VS.state==='weak'&&VS.n?` (الدقة الخام على تحديداتك ${Math.round(VS.acc*100)}٪ فقط)`:''}. لا أقترح شيئاً لا أثق به.</span>`;
+  const vmsg=VS&&VS.ai?`<span>الاقتراحات من صوت السطر ومن يظهر في مشهده، بعد تعلّم أصوات الشخصيات من كل الحلقات. «أظنه»: أصابت نحو 90٪ حين جُرّبت على ${AI.eval.episodes} حلقة حدّدتم متحدثيها وأُخفيت أسماؤهم. «ربما»: أضعف، فاستمع قبل قبولها. من لا يظهر في لقطات الحلقة لا يُقترح بـ«أظنه» أبداً، وشريط الأشخاص يبدأ بمن يظهر فيها. الوجوه بجانب السطر هي لمن على الشاشة عنده. بعد تحديد أسطر جديدة وتصدير الملف شغّل <code dir="ltr">python scripts/speaker_learn.py</code> لتتحسن الاقتراحات.</span>`:(!VOICE&&!V2[ST.ep])?'<span class="muted">مقارنة الصوت غير متاحة: لا ملف بصمة لهذه الحلقة (شغّل <code dir="ltr">python3 -I scripts/voice_features.py</code>).</span>':VS.state==='ok'?`<span>مقارنة الصوت: أقترح فقط ما يتطابق بثقة عالية وتُثبت دقتُه على تحديداتك (ولا أقترح لصوت بعيد عن كل المتحدثين المعروفين) — الدقة المقاسة ${Math.round(VS.prec*100)}٪ على ${VS.cnt} تنبؤاً مؤكَّداً.${!FA[ST.ep]?' بصمة الصورة لم تُحسب لهذه الحلقة بعد، فالاقتراح هنا بالصوت وحده.':''}${VS.fcnt&&FA[ST.ep]?` ومع مقارنة LDA وبصمة الصورة وشخصيات الحلقة في الويكي: ${Math.round(VS.fprec*100)}٪ على ${VS.fcnt} تنبؤاً${VS.fadd?`، وأضافت ${VS.fadd} اقتراحاً`:''}.`:''} ${nVs?'':'لا اقتراحات جديدة الآن.'}</span>`:`<span class="muted">مقارنة الصوت متوقفة: ${esc(VS.need||'')}${VS.state==='weak'&&VS.n?` (الدقة الخام على تحديداتك ${Math.round(VS.acc*100)}٪ فقط)`:''}. لا أقترح شيئاً لا أثق به.</span>`;
   const SEED=seedSet(ROWS);
   const view=ROWS.map((r,i)=>[r,i]).filter(([r,i])=>{ const d=!!g(r); return ST.flt==='all'||(ST.flt==='seed'?SEED.has(i):ST.flt==='todo'?!d:d); });
   ctx.page(`<section class="watch spk">
@@ -403,7 +416,7 @@ function draw(){
       <label class="w-chk"><input type="checkbox" id="sp-adv"${ST.adv?' checked':''}> انتقل للسطر التالي بعد التحديد (وضع الشريط)</label>
       <span class="muted">${e?esc(ctx.title(e).replace(/^الحلقة\s*\d+\s*[—-]\s*/,'')):''}</span></div>
     <p class="sp-pg" id="sp-pg" role="status"></p>
-    <div class="sp-dock" id="sp-dock">${ST.v?'<div class="sp-vwrap"><div id="sp-vslot" class="sp-vslot"></div><p class="sp-vh muted" id="sp-vh">R إعادة السطر · J/K السابق والتالي · مسافة تشغيل/إيقاف</p></div>':''}<div class="sp-cast" id="sp-cast" role="group" aria-label="من المتحدث؟ اختر اسماً">${CAST.map(chipHtml).join('')}${Object.keys(SPECIAL).map((id,k)=>chipHtml(id,CAST.length+k)).join('')}</div></div>
+    <div class="sp-dock" id="sp-dock">${ST.v?'<div class="sp-vwrap"><div id="sp-vslot" class="sp-vslot"></div><p class="sp-vh muted" id="sp-vh">R إعادة السطر · J/K السابق والتالي · مسافة تشغيل/إيقاف</p></div>':''}<div class="sp-side"><div class="sp-now" id="sp-now" role="group" aria-label="من على الشاشة عند السطر الحالي" hidden></div><div class="sp-cast" id="sp-cast" role="group" aria-label="من المتحدث؟ اختر اسماً">${CAST.map(chipHtml).join('')}${Object.keys(SPECIAL).map((id,k)=>chipHtml(id,CAST.length+k)).join('')}</div></div></div>
     <div class="nr-find sp-find"><input type="search" id="sp-q" placeholder="أضف شخصية أخرى إلى الشريط…" aria-label="أضف شخصية إلى شريط المتحدثين" autocomplete="off"><div class="nr-res" id="sp-res"></div></div>
     <p class="sp-vm" role="status">${vmsg} <button class="btn" type="button" id="sp-rv">أعِد حساب الاقتراحات الصوتية</button></p>
     ${perHtml()}${calibHtml()}
@@ -416,7 +429,7 @@ function draw(){
       <label class="btn" for="sp-imp">استيراد ملف زميل<input id="sp-imp" type="file" accept="application/json,.json" hidden></label><span class="muted" id="sp-msg" role="status"></span></p>
   </section>`);
   { const slot=D.getElementById('sp-vslot'); if(slot&&ST.v) slot.appendChild(ST.box); }
-  drawProg(); wire();
+  drawProg(); drawNow(); wire();
   if(ST.v&&!ST.v.dataset.init){ ST.v.dataset.init='1'; if(ROWS[ST.cur]) cueTo(ST.cur,false); }
 }
 function refreshRow(li){
@@ -438,7 +451,7 @@ function wire(){
   R.querySelector('#sp-f').addEventListener('change',ev=>{ ST.flt=ev.target.value; draw(); });
   R.querySelector('#sp-adv').addEventListener('change',ev=>{ ST.adv=ev.target.checked; });
   { const a=R.querySelector('#sp-ls'); if(a) a.addEventListener('change',ev=>{ ST.listen=ev.target.checked; const y=scrollY; draw(); scrollTo(0,y); }); const b=R.querySelector('#sp-au'); if(b) b.addEventListener('change',ev=>{ ST.auto=ev.target.checked; }); }
-  R.querySelector('#sp-cast').addEventListener('click',ev=>{ const b=ev.target.closest('.sp-c'); if(!b) return; if(ST.listen&&ST.v){ assignCur(b.dataset.id); return; } ST.armed=ST.armed===b.dataset.id?'':b.dataset.id; const y=scrollY; draw(); scrollTo(0,y); });
+  R.querySelector('.sp-side').addEventListener('click',ev=>{ const b=ev.target.closest('.sp-c'); if(!b) return; if(ST.listen&&ST.v){ assignCur(b.dataset.id); return; } ST.armed=ST.armed===b.dataset.id?'':b.dataset.id; const y=scrollY; draw(); scrollTo(0,y); });
   R.querySelector('#sp-q').addEventListener('keydown',ev=>ev.stopPropagation());
   R.querySelector('#sp-q').addEventListener('input',ev=>{ const k=X().norm(ev.target.value); const box=R.querySelector('#sp-res'); if(!k||k.length<2){ box.innerHTML=''; return; }
     const rs=Object.values(E).filter(e=>e&&e.ty==='character'&&e.ar&&e.ar.n&&X().norm(e.ar.n+' '+e.id).includes(k)).sort((a,b)=>(b.ni||0)-(a.ni||0)).slice(0,8);
@@ -449,6 +462,7 @@ function wire(){
     const a=ev.target.closest('[data-a]'); if(!a) return;
     if(a.dataset.a==='clr'){ assign(li,''); return; }
     if(a.dataset.a==='acc'){ assign(li,SUG[sk(r)]||(VS&&VS.sug&&VS.sug[sk(r)])||(aiOf(r.n,sk(r))||{}).id); advance(li); return; }
+    if(a.dataset.a==='pick'){ assign(li,a.dataset.id); advance(li); return; }
     if(a.dataset.a==='play'){ setCur(i,true,true); return; }
     if(a.dataset.a==='set'&&ST.listen&&ST.v){ setCur(i,true,true); return; }
     if(a.dataset.a==='set'){ if(!ST.armed){ msg('اختر متحدثاً من الشريط أعلاه أولاً.'); return; }
@@ -481,7 +495,7 @@ async function view(a){
   const man=w.man(), nums=Object.keys(man.episodes).filter(n=>man.episodes[n].vtt).map(Number).sort((x,y)=>x-y);
   if(!nums.length){ ctx.page('<section class="watch spk"><h1>تحديد المتحدثين</h1><div class="w-empty"><h2>لا توجد ترجمة مفهرسة بعد</h2><p>شغّل <code dir="ltr">python scripts/extract_subs.py</code> من جذر المشروع.</p></div></section>'); return; }
   ctx.page('<section class="watch spk"><h1>تحديد المتحدثين</h1><p class="muted">يُفهرس الحوار…</p></section>');
-  ST.idx=await DL().build(); MT=await DL().matcher(); ST.extra=[]; await loadCalib();
+  ST.idx=await DL().build(); MT=await DL().matcher(); ST.extra=[]; await loadCalib(); if(window.HXH_SEEN) await HXH_SEEN.load();
   const cs=counts(); const want=parseInt(a,10);
   ST.ep=nums.includes(want)?want:(ST.ep&&nums.includes(ST.ep)?ST.ep:(nums.find(n=>!cs[n])||nums[0]));
   document.addEventListener('keydown',onKey); await Promise.all([loadVoice(ST.ep),loadEnds(ST.ep),loadV2(ST.ep)]); await ensureBank(); ST.cur=-1; draw();

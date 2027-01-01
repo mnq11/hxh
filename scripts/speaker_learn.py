@@ -9,6 +9,7 @@ from decimal import Decimal, ROUND_HALF_UP
 import numpy as np
 A = 'content/ANIME/'
 CONF = [dict(it=6, beta=.15, a=2., b=1.2), dict(it=6, beta=.12, a=1.2, b=.8), dict(it=3, beta=.15, a=1.2, b=.8), dict(it=4, beta=.12, a=1.5, b=1., kap=25)]
+ABSENT = 2.        # من لا يظهر في أي لقطة من الحلقة (site/data/ep_seen.json) يُخفض ترجيحه. أما ترجيح الأكثر ظهوراً فجُرّب وأضعف الدقة
 WIN = 15          # ثوانٍ قبل السطر وبعده يُعدّ من يظهر فيها حاضراً
 
 
@@ -33,7 +34,8 @@ def load():
     ok = lambda v: bool(v) and v[0] not in '!#'
     CL = sorted({v for e in PN.values() for v in e.values() if ok(v)} | {v for e in SP.values() for v in e.values() if ok(v)}) + ['OTHER', '#n']
     ix, C = {c: i for i, c in enumerate(CL)}, len(CL)
-    V, N, K, D, Y, ON, NR, W = [], [], [], [], [], [], [], []
+    SN = rd('site/data/ep_seen.json') if os.path.exists('site/data/ep_seen.json') else dict(ids=[], episodes={})
+    V, N, K, D, Y, ON, NR, W, AB = [], [], [], [], [], [], [], [], []
     for f in sorted(glob.glob(A + 'voice2/E*.json')):
         n = int(f[-8:-5]); j = rd(f); P = PN.get(str(n), {}); T = SP.get(str(n), {})
         pf, kf = A + 'pidx/E%03d.json' % n, A + 'kf/E%03d/done.json' % n
@@ -46,6 +48,11 @@ def load():
         w0 = np.zeros(C, np.float32)
         for c, x in WK.get(str(n), {}).items():
             if c in ix: w0[ix[c]] = np.log1p(x)
+        ab = np.zeros(C, np.float32)
+        if str(n) in SN['episodes']:
+            ab[:C - 2] = 1
+            for c in SN['episodes'][str(n)][1]:
+                if SN['ids'][int(c)] in ix: ab[ix[SN['ids'][int(c)]]] = 0
         for i, (t, h) in enumerate(zip(j['t'], j['h'])):
             k = '%.1f' % (half(t * 10) / 10); s, e = t, E.get(k, t + 2.5); mid = (s + e) / 2
             if h == 1: s, k = mid, k + 'b'                                                    # النصف الثاني من سطر يتكلم فيه شخصان
@@ -56,9 +63,9 @@ def load():
                 for c in bx.get(q + 1, ()): on[c] += max(0, min(e, kt[q + 1] if q + 1 < len(kt) else e) - max(s, kt[q])) / L
             for q in range(np.searchsorted(kt, s - WIN), np.searchsorted(kt, e + WIN)):
                 for c in bx.get(q + 1, ()): nr[c] += 1
-            V.append(v[i]); N.append(n); K.append(k); D.append(e - s); Y.append(T.get(k, '')); ON.append(np.minimum(on, 1)); NR.append(np.log1p(nr)); W.append(w0)
+            V.append(v[i]); N.append(n); K.append(k); D.append(e - s); Y.append(T.get(k, '')); ON.append(np.minimum(on, 1)); NR.append(np.log1p(nr)); W.append(w0); AB.append(ab)
     y = np.array([-1 if not a else ix.get(a, C - 2) for a in Y])
-    return dict(V=np.array(V), N=np.array(N), K=K, D=np.array(D, np.float32), y=y, ON=np.array(ON), NR=np.array(NR), W=np.array(W), CL=CL)
+    return dict(V=np.array(V), N=np.array(N), K=K, D=np.array(D, np.float32), y=y, ON=np.array(ON), NR=np.array(NR), W=np.array(W), AB=np.array(AB), CL=CL)
 
 
 def em(X_, tr, it, beta, a, b, c=1.2, kap=6, lw=5., shr=.6):
@@ -70,7 +77,7 @@ def em(X_, tr, it, beta, a, b, c=1.2, kap=6, lw=5., shr=.6):
     R = X[tr] - M[yt]; R = R[yt != iO]; S = R.T @ R / len(R); d = len(S); S = (1 - shr) * S + shr * np.trace(S) / d * np.eye(d)
     w, U = np.linalg.eigh(S); T = (U / np.sqrt(w)).astype(np.float32); Z = X @ T; m = M @ T; mu = Z.mean(0)
     cand = (X_['ON'] > 0) | (X_['NR'] > 0) | (X_['W'] > 0); cand[:, [iO, iN]] = True
-    pri = a * X_['ON'] + b * X_['NR'] + c * X_['W']; pri[:, iO] = 1.; pri[:, iN] = 0.; pri = np.where(cand, pri, -50)
+    pri = a * X_['ON'] + b * X_['NR'] + c * X_['W'] - ABSENT * X_['AB']; pri[:, iO] = 1.; pri[:, iN] = 0.; pri = np.where(cand, pri, -50)
     p = np.exp(pri - pri.max(1, keepdims=True)); p /= p.sum(1, keepdims=True); p[tr] = 0
     for k in np.where(~known)[0]: m[k] = (p[:, k] @ Z + mu * kap) / (p[:, k].sum() + kap)     # بداية من لا صوت له: من يظهر وحده غالباً
     dur = np.minimum(D, 4)[:, None] / 2
@@ -100,7 +107,7 @@ def main():
     if '--eval' in sys.argv or not ev:
         P = np.zeros((len(lab), C), np.float32); G = X['N'][lab]
         # كل حلقة تُحفظ فور انتهائها في work/، فإن توقف القياس يكمل من حيث وصل. يبدأ من جديد إن تغيّرت التسميات
-        sig = zlib.crc32(X['y'].tobytes() + X['NR'].tobytes() + X['ON'].tobytes() + json.dumps(CONF).encode()); os.makedirs('work/speaker_eval', exist_ok=True)
+        sig = zlib.crc32(X['y'].tobytes() + X['NR'].tobytes() + X['ON'].tobytes() + X['AB'].tobytes() + json.dumps(CONF).encode()); os.makedirs('work/speaker_eval', exist_ok=True)
         for e in sorted(set(G.tolist())):
             cf = 'work/speaker_eval/%08x_%03d.npy' % (sig, e)
             if os.path.exists(cf): P[G == e] = np.load(cf)
