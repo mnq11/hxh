@@ -42,6 +42,7 @@ site/pages/
 # content/ANIME: نرفع الميتاداتا الخفيفة فقط
 content/ANIME/*
 !content/ANIME/speakers.json
+!content/ANIME/speakers_ai.json
 !content/ANIME/persons.json
 !content/ANIME/persons_ai.json
 !content/ANIME/chapter_map.json

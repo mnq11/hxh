@@ -9,13 +9,14 @@ const SPECIAL={'#n':'الراوي','#crowd':'عدة متحدثين','#unk':'غي
 const tk=t=>(Math.round(t*10)/10).toFixed(1);
 const key=(n,t,h)=>n+'|'+tk(t)+(h?'b':'');   // 'b' = النصف الثاني من سطر يتكلم فيه شخصان
 const esc=s=>X().esc(String(s));
-let BASE={}, LP=null;
+let BASE={}, LP=null, AI=null;   // AI: اقتراح تعلّم من أصوات كل الحلقات (scripts/speaker_learn.py)
 const local=()=>{ try{ return JSON.parse(LS.getItem(KEY)||'{}')||{}; }catch(_){ return {}; } };
 const putLocal=o=>{ try{ LS.setItem(KEY,JSON.stringify(o)); }catch(_){} };
 function load(){
   if(LP) return LP;
   LP=(async()=>{ try{ const w=W(); await w.load(); const r=await fetch(w.url('speakers.json'),{cache:'no-cache'}); if(!r.ok) return; const j=await r.json(); const eps=j.episodes||{};
-      Object.keys(eps).forEach(n=>Object.keys(eps[n]||{}).forEach(t=>{ const v=eps[n][t], m=/^(\d+(?:\.\d+)?)(b?)$/.exec(t); if(v&&m) BASE[n+'|'+(+m[1]).toFixed(1)+m[2]]=v; })); }catch(_){ } })();
+      Object.keys(eps).forEach(n=>Object.keys(eps[n]||{}).forEach(t=>{ const v=eps[n][t], m=/^(\d+(?:\.\d+)?)(b?)$/.exec(t); if(v&&m) BASE[n+'|'+(+m[1]).toFixed(1)+m[2]]=v; })); }catch(_){ }
+    try{ const r=await fetch(W().url('speakers_ai.json'),{cache:'no-cache'}); if(r.ok){ const j=await r.json(); if(j.episodes&&j.eval) AI=j; } }catch(_){ } })();
   return LP;
 }
 /* القيمة المحلية 0 = «مسحتُ قرار الملف المشترك» */
@@ -24,7 +25,10 @@ function setSp(n,t,id,h){ const k=key(n,t,h), l=local(); if(id){ l[k]=id; } else
 function merged(){ const m=Object.assign({},BASE), l=local(); Object.keys(l).forEach(k=>{ if(l[k]===0) delete m[k]; else m[k]=l[k]; }); return m; }
 function name(id){ if(!id) return ''; if(id==='OTHER') return 'أصوات أخرى'; if(SPECIAL[id]) return SPECIAL[id]; const e=X().E[id]; return e?X().title(e):id; }
 function counts(){ const c={}; const m=merged(); Object.keys(m).forEach(k=>{ const n=+k.split('|')[0]; c[n]=(c[n]||0)+1; }); return c; }
-window.HXH_SPK={load,get,getB:(n,t)=>get(n,t,1),set:setSp,name,merged,SPECIAL};
+/* اقتراح السطر {id,p,ok}: ok = ثقته بلغت العتبة التي أصابت 90٪ حين أُخفيت كل حلقة موسومة كاملة */
+const aiThr=heard=>{ const t=AI.eval[heard?'thr':'thrNew']; return t&&t['90']?t['90'].p*100:101; };   // من لم يُحدَّد له سطر بعد: عتبته أعلى
+function aiOf(n,k){ const v=AI&&AI.episodes[n]&&AI.episodes[n][k]; return v?{id:AI.ids[v[0]],p:v[1],ok:v[1]>=aiThr(AI.heard[v[0]]>0)}:null; }
+window.HXH_SPK={aiOf,load,get,getB:(n,t)=>get(n,t,1),set:setSp,name,merged,SPECIAL};
 
 
 /* دقة الصوت لكل متحدث (ترك-واحد-خارجاً على تحديداتك) وأكثر التباسين */
@@ -48,6 +52,7 @@ async function loadCalib(){
   }catch(_){ }
 }
 function calibHtml(){
+  if(AI&&AI.next&&AI.next.length){ const cs=counts(); return `<details class="sp-per"><summary>أنفع الحلقات للتحديد الآن</summary><p class="muted relnote">شخصيات هذه الحلقات لم يحدّد الفريق لها أي سطر، فلا يُقترح لها «أظنه» إلا نادراً. تحديد 5 أسطر أو أكثر لكل منها يفيد كل الحلقات التي تتكلم فيها.</p><ul class="sp-perl">${AI.next.map(([n,ids])=>`<li><a href="#/speakers/${n}">الحلقة ${n}</a> <small class="muted">${ids.map(id=>esc(name(id))).join('، ')}${cs[n]?' · محدَّد '+cs[n]:''}</small></li>`).join('')}</ul></details>`; }
   if(!CALIB||!CALIB.length) return '';
   const cs=counts();
   return `<details class="sp-per"><summary>حلقات مقترحة لمعايرة بصمة الصوت</summary><p class="muted relnote">وسم حلقة كاملة بالاستماع يعطي النموذج أسطراً كافية لكل صوت متكرر، ويقيس دقته الحقيقية في «دقة المقارنة» أعلاه. هذه حلقات متوسطة الطول تتكرر فيها شخصيات رئيسية:</p><ul class="sp-perl">${CALIB.map(o=>`<li><a href="#/speakers/${o.n}">الحلقة ${o.n}</a> <small class="muted">${o.rows} سطراً · ${o.ids.length} شخصيات متكررة${cs[o.n]?' · محدَّد '+cs[o.n]:''}</small></li>`).join('')}</ul></details>`;
@@ -314,6 +319,8 @@ function voicePlan(rows){
   const sug={}; rows.forEach(r=>{ if(r.dash||g(r)) return; const i=VOICE.idx[tk(r.t)]; if(i===undefined) return; const p=vpredict(VOICE.z[i],R,-1); if(p&&p.m>=thr&&p.d<=dmax&&okId(p.id)) sug[tk(r.t)]=p.id; });
   VS={state:'ok',per2,thr,dmax,prec,cnt,acc:all,sug,n:R.length};
 }
+/* تعلّم كل الحلقات أدق من مقارنة الصفحة (80٪ مقابل 63٪ في حلقة جديدة)، فيحلّ محلها حيث توفّر */
+function aiPlan(rows){ if(!AI||!AI.episodes[ST.ep]) return; const sug={}, set=new Set(); rows.forEach(r=>{ if(g(r)) return; const a=aiOf(ST.ep,sk(r)); if(a&&a.ok){ sug[sk(r)]=a.id; set.add(sk(r)); } }); const unc=rows.map((r,i)=>({i,r,a:aiOf(ST.ep,sk(r))})).filter(o=>!g(o.r)&&!SUG[sk(o.r)]&&!o.r.dash&&o.r.x.length>=8&&o.a&&!o.a.ok).sort((x,y)=>x.a.p-y.a.p).map(o=>o.i); VS=Object.assign({},VS||{},{state:'ok',sug,ai:set,unc}); }
 function suggestions(rows){
   const w=W(), S={}; const intro=/(?:أنا|انا|اسمي|اسمى)\s*(?:هو|هي)?\s*\(([^()\n]{2,28})\)/;
   rows.forEach(r=>{ const kd=w.kindOf(r.n,r.t,r.x);
@@ -324,6 +331,7 @@ function suggestions(rows){
 function castFor(n,rows){
   const E=X().E, c={}; const add=(id,wgt)=>{ if(id&&E[id]&&E[id].ty==='character') c[id]=(c[id]||0)+wgt; };
   const cm={}; rows.forEach(r=>{ MT&&MT(r).forEach(id=>{ cm[id]=(cm[id]||0)+1; }); }); Object.keys(cm).forEach(id=>add(id,cm[id]));
+  rows.forEach(r=>{ const a=aiOf(n,sk(r)); if(a) add(a.id,a.ok?1:.3); });
   const m=merged(); const glob={};
   Object.keys(m).forEach(k=>{ const id=m[k]; if(E[id]) glob[id]=(glob[id]||0)+1; if(+k.split('|')[0]===n) add(id,50); });
   /* شخصيات الحلقة نفسها («الشخصيات في هذه الحلقة»): تُضاف إن دعمها الحوار أو ارتباطها في ملخص الويكي (مرتان فأكثر) أو حكم الفريق بالمشاهدة، حتى لو لم يُذكر اسمها في الحوار */
@@ -341,8 +349,8 @@ function chipHtml(id,i){
 }
 function sgThumb(id){ try{ if(!id||id[0]==='#') return ''; const c=X(), e=c.E[id]; const t=e?c.thumb(e,'who-img'):''; return t?`<span class="who-th sp-sth">${t}</span>`:''; }catch(_){ return ''; } }
 function rowHtml(r,i){
-  const w=W(), id=g(r), vs=VS&&VS.sug&&VS.sug[sk(r)], sg=SUG[sk(r)]||vs; const kd=w.kindOf(r.n,r.t,r.x);
-  const who=id?`<button type="button" class="sp-w" data-a="clr" title="امسح التحديد">${esc(name(id))} ✕</button>`:(sg?`<button type="button" class="sp-s${SUG[sk(r)]?'':' vs'}" data-a="acc" title="${SUG[sk(r)]?'اقتراح من النص: اضغط لقبوله':(VS&&VS.face&&VS.face.has(sk(r))?'اقتراح من الصوت والصورة وشخصيات الحلقة (مُقاس على تحديداتك): اضغط لقبوله':'اقتراح من تشابه الصوت (مُقاس على تحديداتك): اضغط لقبوله')}">${sgThumb(sg)}<span class="sp-sn">${SUG[sk(r)]?'اقتراح':(VS&&VS.face&&VS.face.has(sk(r))?'يشبه صوته وصورته':'يشبه صوته')}: ${esc(name(sg))} ✓</span></button>`:'<span class="sp-no">— غير محدد</span>');
+  const w=W(), id=g(r), vs=VS&&VS.sug&&VS.sug[sk(r)], ai=vs?null:aiOf(r.n,sk(r)), sg=SUG[sk(r)]||vs||(ai&&ai.id); const kd=w.kindOf(r.n,r.t,r.x);
+  const who=id?`<button type="button" class="sp-w" data-a="clr" title="امسح التحديد">${esc(name(id))} ✕</button>`:(sg?`<button type="button" class="sp-s${SUG[sk(r)]?'':' vs'}${!SUG[sk(r)]&&!vs?' lo':''}" data-a="acc" title="${SUG[sk(r)]?'اقتراح من النص: اضغط لقبوله':VS&&VS.ai&&(!vs||VS.ai.has(sk(r)))?(vs?'من صوته ومن يظهر في المشهد: اضغط لقبوله':'ترجيح ضعيف من الصوت والمشهد: استمع قبل قبوله'):(VS&&VS.face&&VS.face.has(sk(r))?'اقتراح من الصوت والصورة وشخصيات الحلقة (مُقاس على تحديداتك): اضغط لقبوله':'اقتراح من تشابه الصوت (مُقاس على تحديداتك): اضغط لقبوله')}">${sgThumb(sg)}<span class="sp-sn">${SUG[sk(r)]?'اقتراح':VS&&VS.ai&&(!vs||VS.ai.has(sk(r)))?(vs?'أظنه':'ربما'):(VS&&VS.face&&VS.face.has(sk(r))?'يشبه صوته وصورته':'يشبه صوته')}: ${esc(name(sg))} ✓</span></button>`:'<span class="sp-no">— غير محدد</span>');
   return `<li class="sp-r${id?' done':''}${kd?' k-'+kd:''}${ST.cur===i?' cur':''}" data-i="${i}" data-t="${r.t}" data-h="${r.h||0}"><span class="sp-t">${r.dash&&r.h?'<span class="sp-h2" title="النصف الثاني من سطر يتكلم فيه شخصان">↳ الثاني</span>':ST.v?`<button type="button" class="sp-p" data-a="play" title="شغّل هذا السطر في الفيديو أعلاه" aria-label="شغّل السطر عند ${w.fmt(r.t)}"><span dir="ltr">▶ ${w.fmt(r.t)}</span></button>`:`<span dir="ltr">${w.fmt(r.t)}</span>`}<a class="sp-o" href="#/watch/${r.n}/${Math.max(0,Math.floor(r.t-1))}" title="افتح في صفحة المشاهدة" aria-label="افتح في صفحة المشاهدة">↗</a></span>
     <button type="button" class="sp-x" data-a="set" dir="auto">${esc(r.x.replace(/\n/g,' ⏎ '))}</button><span class="sp-who">${who}</span></li>`;
 }
@@ -379,11 +387,11 @@ function progress(){ const done=ROWS.filter(r=>g(r)).length; return {done,total:
 function drawProg(){ const p=progress(), b=D.getElementById('sp-pg'); if(!b) return; b.innerHTML=`<b>${p.done}</b> من ${p.total} سطراً محدَّد (${p.total?Math.round(100*p.done/p.total):0}٪)<span class="sp-bar"><i style="width:${p.total?100*p.done/p.total:0}%"></i></span>`; }
 function draw(){
   const w=W(), ctx=X(), man=w.man(), nums=Object.keys(man.episodes).filter(n=>man.episodes[n].vtt).map(Number).sort((a,b)=>a-b), cs=counts();
-  const idx=ST.idx; ROWS=expand(idx.rows.filter(r=>r.n===ST.ep).sort((a,b)=>a.t-b.t)); SUG=suggestions(ROWS); voicePlan(ROWS); CAST=castFor(ST.ep,ROWS);
+  const idx=ST.idx; ROWS=expand(idx.rows.filter(r=>r.n===ST.ep).sort((a,b)=>a.t-b.t)); SUG=suggestions(ROWS); voicePlan(ROWS); aiPlan(ROWS); CAST=castFor(ST.ep,ROWS);
   if(ST.armed&&!CAST.includes(ST.armed)&&!SPECIAL[ST.armed]) ST.armed='';
   ensureVideo(); if(ST.cur<0||ST.cur>=ROWS.length) ST.cur=Math.max(0,nextTodo(-1)); if(ST.cur<0||ST.cur>=ROWS.length) ST.cur=0;
   const e=w.epE(ST.ep); const nSug=ROWS.filter(r=>!g(r)&&SUG[sk(r)]).length; const nVs=VS&&VS.sug?ROWS.filter(r=>!g(r)&&!SUG[sk(r)]&&VS.sug[sk(r)]).length:0;
-  const vmsg=(!VOICE&&!V2[ST.ep])?'<span class="muted">مقارنة الصوت غير متاحة: لا ملف بصمة لهذه الحلقة (شغّل <code dir="ltr">python3 -I scripts/voice_features.py</code>).</span>':VS.state==='ok'?`<span>مقارنة الصوت: أقترح فقط ما يتطابق بثقة عالية وتُثبت دقتُه على تحديداتك (ولا أقترح لصوت بعيد عن كل المتحدثين المعروفين) — الدقة المقاسة ${Math.round(VS.prec*100)}٪ على ${VS.cnt} تنبؤاً مؤكَّداً.${!FA[ST.ep]?' بصمة الصورة لم تُحسب لهذه الحلقة بعد، فالاقتراح هنا بالصوت وحده.':''}${VS.fcnt&&FA[ST.ep]?` ومع مقارنة LDA وبصمة الصورة وشخصيات الحلقة في الويكي: ${Math.round(VS.fprec*100)}٪ على ${VS.fcnt} تنبؤاً${VS.fadd?`، وأضافت ${VS.fadd} اقتراحاً`:''}.`:''} ${nVs?'':'لا اقتراحات جديدة الآن.'}</span>`:`<span class="muted">مقارنة الصوت متوقفة: ${esc(VS.need||'')}${VS.state==='weak'&&VS.n?` (الدقة الخام على تحديداتك ${Math.round(VS.acc*100)}٪ فقط)`:''}. لا أقترح شيئاً لا أثق به.</span>`;
+  const vmsg=VS&&VS.ai?`<span>الاقتراحات من صوت السطر ومن يظهر في مشهده، بعد تعلّم أصوات الشخصيات من كل الحلقات. «أظنه»: أصابت نحو 90٪ حين جُرّبت على ${AI.eval.episodes} حلقة حدّدتم متحدثيها وأُخفيت أسماؤهم. «ربما»: أضعف، فاستمع قبل قبولها. بعد تحديد أسطر جديدة وتصدير الملف شغّل <code dir="ltr">python scripts/speaker_learn.py</code> لتتحسن الاقتراحات.</span>`:(!VOICE&&!V2[ST.ep])?'<span class="muted">مقارنة الصوت غير متاحة: لا ملف بصمة لهذه الحلقة (شغّل <code dir="ltr">python3 -I scripts/voice_features.py</code>).</span>':VS.state==='ok'?`<span>مقارنة الصوت: أقترح فقط ما يتطابق بثقة عالية وتُثبت دقتُه على تحديداتك (ولا أقترح لصوت بعيد عن كل المتحدثين المعروفين) — الدقة المقاسة ${Math.round(VS.prec*100)}٪ على ${VS.cnt} تنبؤاً مؤكَّداً.${!FA[ST.ep]?' بصمة الصورة لم تُحسب لهذه الحلقة بعد، فالاقتراح هنا بالصوت وحده.':''}${VS.fcnt&&FA[ST.ep]?` ومع مقارنة LDA وبصمة الصورة وشخصيات الحلقة في الويكي: ${Math.round(VS.fprec*100)}٪ على ${VS.fcnt} تنبؤاً${VS.fadd?`، وأضافت ${VS.fadd} اقتراحاً`:''}.`:''} ${nVs?'':'لا اقتراحات جديدة الآن.'}</span>`:`<span class="muted">مقارنة الصوت متوقفة: ${esc(VS.need||'')}${VS.state==='weak'&&VS.n?` (الدقة الخام على تحديداتك ${Math.round(VS.acc*100)}٪ فقط)`:''}. لا أقترح شيئاً لا أثق به.</span>`;
   const SEED=seedSet(ROWS);
   const view=ROWS.map((r,i)=>[r,i]).filter(([r,i])=>{ const d=!!g(r); return ST.flt==='all'||(ST.flt==='seed'?SEED.has(i):ST.flt==='todo'?!d:d); });
   ctx.page(`<section class="watch spk">
@@ -399,7 +407,7 @@ function draw(){
     <div class="nr-find sp-find"><input type="search" id="sp-q" placeholder="أضف شخصية أخرى إلى الشريط…" aria-label="أضف شخصية إلى شريط المتحدثين" autocomplete="off"><div class="nr-res" id="sp-res"></div></div>
     <p class="sp-vm" role="status">${vmsg} <button class="btn" type="button" id="sp-rv">أعِد حساب الاقتراحات الصوتية</button></p>
     ${perHtml()}${calibHtml()}
-    <p class="cr-act">${nVs?`<button class="btn" type="button" id="sp-accv">قبول الاقتراحات الصوتية (${nVs})</button>`:''}${nSug?`<button class="btn" type="button" id="sp-acc">قبول الاقتراحات الآلية (${nSug})</button>`:''}<button class="btn" type="button" id="sp-clr">امسح تحديدات هذه الحلقة</button>
+    <p class="cr-act">${nVs?`<button class="btn" type="button" id="sp-accv">${VS&&VS.ai?'قبول كل «أظنه»':'قبول الاقتراحات الصوتية'} (${nVs})</button>`:''}${nSug?`<button class="btn" type="button" id="sp-acc">قبول الاقتراحات الآلية (${nSug})</button>`:''}<button class="btn" type="button" id="sp-clr">امسح تحديدات هذه الحلقة</button>
       <span class="muted">${ST.armed?'المحدَّد الآن: <b>'+esc(name(ST.armed))+'</b>':'اختر متحدثاً من الشريط أعلاه (مفاتيح 1–9)'}</span></p>
     <ol class="sp-list" id="sp-list">${view.map(([r,i])=>rowHtml(r,i)).join('')||'<li class="muted">لا شيء هنا.</li>'}</ol>
     <h2>ملف المتحدثين</h2>
@@ -440,7 +448,7 @@ function wire(){
     const li=ev.target.closest('.sp-r'); if(!li) return; const i=+li.dataset.i, r=ROWS[i];
     const a=ev.target.closest('[data-a]'); if(!a) return;
     if(a.dataset.a==='clr'){ assign(li,''); return; }
-    if(a.dataset.a==='acc'){ assign(li,SUG[sk(r)]||(VS&&VS.sug&&VS.sug[sk(r)])); advance(li); return; }
+    if(a.dataset.a==='acc'){ assign(li,SUG[sk(r)]||(VS&&VS.sug&&VS.sug[sk(r)])||(aiOf(r.n,sk(r))||{}).id); advance(li); return; }
     if(a.dataset.a==='play'){ setCur(i,true,true); return; }
     if(a.dataset.a==='set'&&ST.listen&&ST.v){ setCur(i,true,true); return; }
     if(a.dataset.a==='set'){ if(!ST.armed){ msg('اختر متحدثاً من الشريط أعلاه أولاً.'); return; }
