@@ -45,13 +45,15 @@ let VER=0; const pkey=(E,i)=>(E.pk||(E.pk=[]))[i]||(E.pk[i]=pkey0(E,i));
 const pkey0=(E,i)=>E.n+'|'+E.t[i].toFixed(2)+'|'+Math.round((E.b[i][0]+E.b[i][2])*50)+','+Math.round((E.b[i][1]+E.b[i][3])*50);
 function local(){ if(!L0){ try{ L0=JSON.parse(LS.getItem(KEY)||'{}')||{}; }catch(_){ L0={}; } } return L0; }
 function save(){ try{ LS.setItem(KEY,JSON.stringify(L0||{})); return true; }catch(_){ msg('تعذّر الحفظ في المتصفح: صدّر الملف الآن حتى لا تضيع التحديدات.'); return false; } }
-const get=(E,i)=>{ const k=pkey(E,i), l=local()[k]; return l!==undefined?(l||''):BASE[k]!==undefined?BASE[k]:(AI[k]||''); };
-const isAI=(E,i)=>{ const k=pkey(E,i); return local()[k]===undefined&&BASE[k]===undefined&&!!AI[k]; };
+/* قيمة الفريق: اسم، أو '!اسم' = أزال الفريق هذا الاسم (فلا يعود، ويبقى الباب مفتوحاً لاسم آلي آخر)، أو 0 و'' من الصيغة الأقدم */
+const own=k=>{ const l=local()[k]; return l!==undefined?l:BASE[k]; }, isName=v=>!!v&&v[0]!=='!', auto=k=>{ const v=own(k), a=AI[k]; return !isName(v)&&a&&v!=='!'+a?a:''; };
+const get=(E,i)=>{ const k=pkey(E,i), v=own(k); return isName(v)?v:auto(k); };
+const isAI=(E,i)=>!!auto(pkey(E,i));
 /* القيمة المحلية الخام: التراجع يعيدها كما كانت، فلا تصير التسمية الآلية تسمية فريق */
 const raw=(E,i)=>local()[pkey(E,i)]; function setRaw(E,i,v){ VER++; const k=pkey(E,i), l=local(); if(v===undefined) delete l[k]; else l[k]=v; }
-function set(E,i,id){ VER++; const k=pkey(E,i), l=local(); if(id) l[k]=id; else if(BASE[k]||AI[k]) l[k]=0; else delete l[k]; }
-function merged(){ const m=Object.assign({},BASE), l=local(); Object.keys(l).forEach(k=>{ if(l[k]) m[k]=l[k]; else if(AI[k]) m[k]=''; else delete m[k]; }); return m; }   // تسميات الفريق وحدها، و'' = أزال الفريق اسماً آلياً
-const nMine=()=>Object.values(merged()).filter(Boolean).length;
+function set(E,i,id){ VER++; const k=pkey(E,i), l=local(); if(id) l[k]=id; else { const c=get(E,i); if(c&&(BASE[k]!==undefined||AI[k])) l[k]='!'+c; else if(c||l[k]===undefined) delete l[k]; } }
+function merged(){ const m=Object.assign({},BASE), l=local(); Object.keys(l).forEach(k=>{ if(l[k]) m[k]=l[k]; else if(isName(m[k])) delete m[k]; }); return m; }   // تسميات الفريق وحدها، ومعها ما أزاله من أسماء آلية
+const nMine=()=>Object.values(merged()).filter(isName).length;
 const nameOf=id=>SP[id]||(X().E[id]?X().title(X().E[id]):id);
 const wk=n=>{ const c=X(), o=Object.assign({},(c.epWiki&&c.epWiki(n))||{}), v=(c.epVerdict&&c.epVerdict(n))||{}; Object.keys(v).forEach(id=>{ if(v[id]==='yes') o[id]=Math.max(3,o[id]||0); if(v[id]==='no') delete o[id]; }); return o; };
 const face=id=>{ const e=X().E[id], t=e?X().thumb(e,'who-img'):''; return t?`<span class="who-th">${t}</span>`:''; };
@@ -170,7 +172,7 @@ function wire(){ const R=D.querySelector('.per'), on=(s,ev,f)=>{ const e=R.query
   on('#pr-list','input',ev=>{ if(!ev.target.classList.contains('pr-q')) return; const q=X().norm(ev.target.value), box=ev.target.parentNode.querySelector('.pr-res'); if(!q||q.length<2){ box.innerHTML=''; return; }
     const rs=X().searchHits(q,30).filter(e=>e.ty==='character').slice(0,6); box.innerHTML=rs.length?rs.map(e=>`<button type="button" class="nr-ent" data-a="name" data-id="${esc(e.id)}"><span class="who-th">${X().thumb(e,'who-img')}</span><span class="nr-en"><b>${esc(X().title(e))}</b><small class="muted">${esc(e.id)}</small></span></button>`).join(''):'<span class="muted">لا نتائج.</span>'; });
   on('#pr-exp','click',doExport);
-  on('#pr-imp','change',async ev=>{ const f=ev.target.files[0]; if(!f) return; try{ const j=JSON.parse(await f.text()), l=local(); let c=0; Object.keys(j.episodes).forEach(n=>Object.keys(j.episodes[n]).forEach(k=>{ const id=j.episodes[n][k]; if(/^\d+$/.test(n)&&/^\d+\.\d\d\|\d+,\d+$/.test(k)&&(id===''||SP[id]||X().E[id])){ l[n+'|'+k]=id||0; c++; } })); save(); await loadLabelled(); redraw('دُمجت '+c+' لقطة.'); }catch(_){ msg('الملف ليس ملف بصمات صالحاً.'); } });
+  on('#pr-imp','change',async ev=>{ const f=ev.target.files[0]; if(!f) return; try{ const j=JSON.parse(await f.text()), l=local(); let c=0; Object.keys(j.episodes).forEach(n=>Object.keys(j.episodes[n]).forEach(k=>{ const id=j.episodes[n][k]; if(/^\d+$/.test(n)&&/^\d+\.\d\d\|\d+,\d+$/.test(k)&&(id===''||SP[id.replace(/^!/,'')]||X().E[id.replace(/^!/,'')])){ l[n+'|'+k]=id||0; c++; } })); save(); await loadLabelled(); redraw('دُمجت '+c+' لقطة.'); }catch(_){ msg('الملف ليس ملف بصمات صالحاً.'); } });
 }
 async function view(a){
   const ctx=X(), w=W(); await w.load(); ctx.page('<section class="watch per"><h1>بصمات الشخصيات</h1><p class="muted">تُحمَّل البصمات…</p></section>');
