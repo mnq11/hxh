@@ -419,7 +419,7 @@ function scanBadges(){
 function applyShield(){
   unveilAll();
   $$('#app .ux-spoil').forEach(n=>n.remove()); $$('#app [data-ux-b]').forEach(n=>n.removeAttribute('data-ux-b'));
-  safe(shieldPage,'shieldPage'); safe(scanBadges,'badges'); if(window.HXH_STORY) window.HXH_STORY.shield(); if(window.HXH_MEDIA) window.HXH_MEDIA.shield(); if(window.HXH_GALLERY) window.HXH_GALLERY.shield(); updateShieldBtn();
+  safe(shieldPage,'shieldPage'); safe(scanBadges,'badges'); if(window.HXH_STORY) window.HXH_STORY.shield(); if(window.HXH_MEDIA) window.HXH_MEDIA.shield(); if(window.HXH_GALLERY) window.HXH_GALLERY.shield(); if(window.HXH_WORLDMAP) window.HXH_WORLDMAP.shield(); updateShieldBtn();
 }
 
 function enBtn(){
