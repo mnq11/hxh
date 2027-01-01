@@ -34,3 +34,8 @@ content/*.py (النص العربي) + data/*.json ─ export_site_data.py / bui
 
 ## تخزين محلي في المتصفح
 `hxh_spk` (تحديدات المتحدثين)، `hxh_spk_cast`، `hxh_nar_fix`، `hxh_clip_v`… كلها على جهاز المستخدم؛ وملف `content/ANIME/speakers.json` يُحمَّل أساساً مشتركاً لتحديدات الفريق.
+
+- **الشبكة الشاملة** (`#/graph` و`#/graph/all`): `site/allnet.js`، تجمع بيانات الشبكتين أدناه مع `edges.json`.
+- **شبكة عائلة زولديك** (`#/graph/zoldyck`): `site/zoldyck.js`، المواضع والعلاقات مكتوبة فيه.
+- `site/timeline.js` + `site/timeline_data.js` (`scripts/build_timeline.py`): الخط الزمني للعلاقات بزمن القصة — `#/graph/timeline[/id]`.
+- **شبكة «الوضع الحالي»** (`#/graph/now`): `site/situation.js` + `situation.css`، وبياناتها `site/situation_data.js` التي يولّدها `python scripts/build_situation.py` (المعسكرات من حقول الويكي، والعلاقات مكتوبة في السكربت بفصل كل واحدة). عند صدور فصل جديد: عدّل `CH` والعلاقات ثم أعد التوليد.

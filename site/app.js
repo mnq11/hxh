@@ -304,7 +304,7 @@ function route(){
     if(r==='e') return entity(a);
     if(TYPE_ROUTE_REV[r]) return listView(TYPE_ROUTE_REV[r]);
     if(r==='world') return worldView();
-    if(r==='graph') return graphView(a);
+    if(r==='graph') return (!a||a==='all') && window.HXH_ALLNET ? HXH_ALLNET.view(b) : a==='now' && window.HXH_SITUATION ? HXH_SITUATION.view(b) : a==='timeline' && window.HXH_TIMELINE ? HXH_TIMELINE.view(b) : a==='zoldyck' && window.HXH_ZOLDYCK ? HXH_ZOLDYCK.view(b) : graphView(a);
     if(r==='more') return moreView();
     if(r==='search') return searchView(a||'');
     NOT_FOUND();
@@ -650,7 +650,7 @@ function entity(id){
   const arcOne = e.arc?`<div class="metarow"><span class="muted">الأرك</span><a class="chip" href="#/arc/${enc(e.arc)}">${esc(C.arcs[e.arc]?.ar||e.arc)}</a></div>`:'';
   const summary = (ar?`<div class="box read${ar.auto?' auto':''}"><p style="white-space:pre-line">${esc(ar.t)}</p>${ar.auto?`<span class="muted" style="font-size:12px">ملخّص مبنيّ على ملخّصات الفصول المكتوبة وبيانات الويكي المنظَّمة.</span>`:''}</div>`:(e.as?`<div class="box read auto"><p>${esc(e.as)}</p><span class="muted" style="font-size:12px">ملخّص منظَّم مُولَّد آلياً من بيانات صفحة الويكي (حقائق فقط)، وليس نصاً سردياً مكتوباً.</span></div>`:'<div class="note">لا يوجد ملخص عربي لهذا السجل بعد؛ البيانات المنظمة أدناه مستخرجة من الويكي وللتفاصيل السردية الكاملة راجع الصفحة الأصلية.</div>')) + arcsChips + arcOne;
 
-  const relHtml = (hasGraph?`<p class="rel-act"><a class="chip" href="#/graph/${enc(id)}">${ic('i-graph')} عرض شبكة علاقات ${esc(title(e))}</a></p>`:'') + section(outG,REL_AR) + section(incG,REL_INV_AR);
+  const relHtml = (hasGraph?`<p class="rel-act"><a class="chip" href="#/graph/${enc(id)}">${ic('i-graph')} عرض شبكة علاقات ${esc(title(e))}</a></p>`:'') + (isChar && window.HXH_TIMELINE?`<p class="rel-act"><a class="chip" href="#/graph/timeline/${enc(id)}">خط أحداث ${esc(title(e))}</a></p>`:'') + section(outG,REL_AR) + section(incG,REL_INV_AR);
   const related = relatedOf(e);
   const archBody = `${e.h&&e.h.length?`<h3>أقسام الصفحة الأصلية</h3>${plainChips(e.h,14)}`:''}${e.c.length?`<h3>التصنيفات في الويكي</h3>${plainChips(e.c.map(catAr),14)}`:''}<p class="srcline"><a href="${esc(e.u)}" target="_blank" rel="noopener">صفحة الويكي الأصلية ↗</a>${e.ni?` · <a href="${esc(wikiGal)}" target="_blank" rel="noopener">معرض الصور (${e.ni}) ↗</a>`:''}</p>`;
 
@@ -842,17 +842,21 @@ function neighbors(id){
   const res = new Map();
   (OUT[id]||[]).forEach(([t,r])=>{ if(['prev','next','in_arc','occupation','former_occupation'].includes(r)) return; if(E[t]&&GT.has(E[t].ty)) res.set(t, res.get(t)||r); });
   (INC[id]||[]).forEach(([t,r])=>{ if(['prev','next','in_arc','occupation','former_occupation'].includes(r)) return; if(E[t]&&GT.has(E[t].ty)) res.set(t, res.get(t)||r); });
+  sitRels().forEach(([x,y])=>{ const t = x===id?y : y===id?x : null; if(t && E[t] && !res.has(t)) res.set(t,'situation'); });
   return res;
 }
+/* علاقات «الوضع الحالي» (situation.js) — فارغة إن كان درع الحرق يحجبها */
+const sitRels = () => window.HXH_SITUATION ? HXH_SITUATION.rels() : [];
 function graphView(id){
   id = id || 'Gon Freecss'; if(!E[id]) id='Gon Freecss';
   setTitle('شبكة العلاقات: '+title(E[id]));
   const quick = ['Gon Freecss','Killua Zoldyck','Kurapika','Chrollo Lucilfer','Meruem','Isaac Netero','Zoldyck Family','Phantom Troupe','Hunter Association','Zodiacs','Royal Guards','Kurta Clan'];
   page(`<div class="crumbs">شبكة العلاقات</div><h1>شبكة العلاقات</h1>
   <p class="muted">اختر شخصية أو منظمة. العقدة المركزية هي المحور، والخطوط: <b>قرابة</b> و<b>انتماء</b> و<b>روابط أخرى</b>. انقر عقدة لإعادة التمركز، وانقر مرتين لفتح صفحتها.</p>
+  ${window.HXH_SITUATION?HXH_SITUATION.nav(''):''}
   <div class="filters"><input id="gq" type="search" list="gl" placeholder="اسم شخصية أو منظمة…"><datalist id="gl">${Object.values(E).filter(e=>['character','group','location'].includes(e.ty)&&(OUT[e.id]||INC[e.id])).sort((a,b)=>importance(b)-importance(a)).slice(0,700).map(e=>`<option value="${esc(e.id)}">${esc(title(e))}</option>`).join('')}</datalist>
   <button class="chip" id="gb">اعرض</button> ${quick.filter(q=>E[q]).map(q=>`<a class="chip" href="#/graph/${enc(q)}">${esc(title(E[q]))}</a>`).join('')}</div>
-  <div class="legend"><span>الصورة = صاحب العقدة · لون الإطار = نوع النن · المربع = منظمة أو مكان</span><span><i style="background:var(--con)"></i>قرابة</span><span><i style="background:var(--accent)"></i>انتماء</span><span><i style="background:var(--muted)"></i>أخرى</span></div>
+  <div class="legend"><span>الصورة = صاحب العقدة · لون الإطار = نوع النن · المربع = منظمة أو مكان</span><span><i style="background:var(--con)"></i>قرابة</span><span><i style="background:var(--accent)"></i>انتماء</span><span><i style="background:var(--muted)"></i>أخرى</span>${sitRels().length?'<span><i class="sit-key dash" style="--k:var(--enh)"></i>خط متقطع = أحداث حرب الخلافة</span>':''}</div>
   <div id="graphbox"><div class="gtip" id="gtip"></div><div class="gctl"><button class="tool" type="button" id="gzin" aria-label="تكبير">+</button><button class="tool" type="button" id="gzout" aria-label="تصغير">−</button><button class="tool" type="button" id="gzr" aria-label="إعادة الضبط">⟲</button></div></div><p class="muted" id="ginfo"></p>`);
   const go = ()=>{ const v=document.getElementById('gq').value.trim(); const hit = E[v]?v:(searchHits(v,1)[0]||{}).id; if(hit) location.hash='#/graph/'+enc(hit); };
   document.getElementById('gb').onclick=go; document.getElementById('gq').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
@@ -864,6 +868,7 @@ function drawGraph(center){
   const nb = neighbors(center); let ids = [...nb.keys()].sort((a,b)=>importance(E[b])-importance(E[a])).slice(0,64);
   const nodes = [center].concat(ids).map((i,k)=>({id:i,x:W/2+(k?Math.cos(k)*200:0),y:H/2+(k?Math.sin(k)*160:0),vx:0,vy:0,fx:k===0}));
   const set = new Set(nodes.map(n=>n.id)); const links=[]; const seen=new Set();
+  for(const [x,y,ty,ch,note] of sitRels()){ if(!set.has(x)||!set.has(y)) continue; const k=[x,y].sort().join('|'); if(seen.has(k+'o')) continue; seen.add(k+'o').add(k+'f'); links.push({s:x,t:y,r:'situation',c:'var('+HXH_SITUATION.data.types[ty][1]+')'}); }
   for(const n of nodes){ for(const [t,r] of (OUT[n.id]||[])){ if(!set.has(t)||['prev','next','in_arc','occupation','former_occupation'].includes(r)) continue; const k=[n.id,t].sort().join('|')+(FAM(r)?'f':'o'); if(seen.has(k)) continue; seen.add(k); links.push({s:n.id,t,r}); } }
   const idx = Object.fromEntries(nodes.map((n,i)=>[n.id,n]));
   const col = r => FAM(r)?'var(--con)':(['member_of','former_member_of','category_member_of','has_member','led_by'].includes(r)?'var(--accent)':'var(--muted)');
@@ -879,7 +884,7 @@ function drawGraph(center){
   svg.addEventListener('pointerup',()=>{pan=null;});
   document.getElementById('gzin').onclick=()=>zoom(.8); document.getElementById('gzout').onclick=()=>zoom(1.25); document.getElementById('gzr').onclick=()=>{ vb={x:0,y:0,w:W,h:H}; setVB(); };
   const gl = document.createElementNS(NS,'g'); svg.appendChild(gl);
-  const ls = links.map(l=>{const el=document.createElementNS(NS,'line'); el.setAttribute('class','glink'); el.setAttribute('stroke',col(l.r)); el.setAttribute('stroke-opacity','.75'); el.setAttribute('stroke-width',FAM(l.r)?2.4:1.6); gl.appendChild(el); return el;});
+  const ls = links.map(l=>{const el=document.createElementNS(NS,'line'); el.setAttribute('class','glink'); el.setAttribute('stroke',l.c||col(l.r)); if(l.c) el.setAttribute('stroke-dasharray','7 5'); el.setAttribute('stroke-opacity','.75'); el.setAttribute('stroke-width',FAM(l.r)?2.4:1.6); gl.appendChild(el); return el;});
   const tcol = {character:'var(--muted)',group:'var(--accent)',location:'var(--card2)',item:'var(--line)'};
   const near = id => { const m=new Set([id]); links.forEach(l=>{ if(l.s===id) m.add(l.t); if(l.t===id) m.add(l.s); }); return m; };
   const ns = nodes.map((n,i)=>{ const e=E[n.id]; const g=document.createElementNS(NS,'g'); g.setAttribute('class','gnode'); g.setAttribute('tabindex','0'); g.setAttribute('role','link'); g.setAttribute('aria-label',title(e)); g.style.cursor='pointer';
@@ -929,7 +934,7 @@ function drawGraph(center){
   tick();
 }
 
-window.HXH_CTX = { thumb, rail, mediaRail, railItems, trSeg, trQual, get TR(){return TR}, get E(){return E}, get INC(){return INC}, imgFull, imgFilePage, listCtl:o=>{ LISTCTL=o; }, get C(){return C}, searchHits, TYPE_AR, NEN_AR, page, esc, enc, norm, href, title, chips, nenTag, importance, pickImg, imgThumb, remoteThumb, NEN_COLOR, ARC_ORDER,
+window.HXH_CTX = { images: HXH_IMAGES, KIN_AR, get OUT(){return OUT}, thumb, rail, mediaRail, railItems, trSeg, trQual, get TR(){return TR}, get E(){return E}, get INC(){return INC}, imgFull, imgFilePage, listCtl:o=>{ LISTCTL=o; }, get C(){return C}, searchHits, TYPE_AR, NEN_AR, page, esc, enc, norm, href, title, chips, nenTag, importance, pickImg, imgThumb, remoteThumb, NEN_COLOR, ARC_ORDER,
   /* إضافات (لا حذف): روابط بمعاملات، إعلان، ترقيم، هيكل تحميل، أقسام قابلة للمشاركة */
   parseHash, buildHash, setHash, query:()=>parseHash().q, setTitle, toast, card, rowItem, renderPager, skeleton, failBox, esec, tocHtml, spyToc, plainChips, arTitleOf, charactersIn, relatedOf, ic, avatar, statusTag, SITE, epWiki:n=>(EPW&&EPW[n])||null, epVerdict:n=>(EPO&&EPO[n])||null };
 boot();
