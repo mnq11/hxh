@@ -40,3 +40,5 @@ content/*.py (النص العربي) + data/*.json ─ export_site_data.py / bui
 - `site/timeline.js` + `site/timeline_data.js` (`scripts/build_timeline.py`): الخط الزمني للعلاقات بزمن القصة — `#/graph/timeline[/id]`.
 - **شبكة «الوضع الحالي»** (`#/graph/now`): `site/situation.js` + `situation.css`، وبياناتها `site/situation_data.js` التي يولّدها `python scripts/build_situation.py` (المعسكرات من حقول الويكي، والعلاقات مكتوبة في السكربت بفصل كل واحدة). عند صدور فصل جديد: عدّل `CH` والعلاقات ثم أعد التوليد.
 - `site/charpage.js` + `charpage.css`: هوية صفحة الشخصية (لون وهالة حسب نوع النن والصورة، أرقام قابلة للنقر، ورحلة عبر الأركات)، تستعمل `HXH_TIMELINE.appearances`. و`charsections.js` يعيد عرض أقسام الصفحة (سداسي النن والقدرات، البيانات، شجرة الأقارب، العلاقات، ذات الصلة) دون تغيير بياناتها.
+- `site/fauna.js` + `fauna.css`: دليل الكائنات (`#/fauna?k=&at=&q=`) وتوسعة صفحة الكائن (حقائق سريعة، كائنات من الموطن والفئة، تنقل).
+- `site/relhub.js` + `relhub.css`: مركز العلاقات في صفحة الشخصية وتبويب `#/graph/<id>`، وعرض أعضاء المنظمة وعلاقاتها في صفحتها (الخط الزمني + الوضع الحالي + القرابة + الظهور المشترك).

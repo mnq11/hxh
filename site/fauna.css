@@ -1,0 +1,24 @@
+/* الكائنات: لون كل فئة في --k، وصفحة الكائن تعيد استعمال ترويسة charpage.css */
+.fa-hero h1{margin-bottom:4px}.fa-hero p{margin:0 0 14px}
+.fa-kinds{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.fa-kinds button{font:inherit;color:var(--txt);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;min-width:104px;padding:8px 16px;border:2px solid var(--edge);border-bottom:5px solid var(--k);border-radius:var(--r);background:var(--card);transition:transform .14s var(--ease)}
+.fa-kinds button:hover{transform:translateY(-3px)}
+.fa-kinds button[aria-pressed=true]{border-color:var(--k);background:color-mix(in srgb,var(--k) 22%,var(--card))}
+.fa-kinds b{font:400 28px/1.2 var(--f-display)}.fa-kinds span{font-size:13px;color:var(--muted)}
+.fa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.fa-grid .fa-card{display:flex;flex-direction:column;gap:3px;padding:10px 10px 12px;border-top:6px solid var(--k);transition:transform .16s var(--ease),box-shadow .16s}
+.fa-grid .fa-card:hover{transform:translateY(-5px);box-shadow:5px 5px 0 var(--k);text-decoration:none}
+.fa-pic{display:block;aspect-ratio:4/3;overflow:hidden;border-radius:3px;background:var(--card2);margin-bottom:6px}
+.fa-pic img{width:100%;height:100%;object-fit:cover;transition:transform .35s var(--ease)}
+.fa-card:hover .fa-pic img{transform:scale(1.08)}
+.fa-noim{display:grid;place-items:center;height:100%;font:400 64px var(--f-display);color:var(--k)}
+.fa-kind{align-self:flex-start;font-size:12px;font-weight:700;padding:0 10px;border-radius:999px;border:1.5px solid var(--k);background:color-mix(in srgb,var(--k) 18%,transparent)}
+.fa-line{font-size:12.5px;color:var(--muted);line-height:1.6}
+.fa-mini{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.fa-mini .fa-line{display:none}
+.fa-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:16px}
+.fa-facts>div{display:flex;flex-direction:column;padding:8px 14px;border:2px solid var(--edge);border-bottom:4px solid var(--cc);border-radius:var(--r);background:color-mix(in srgb,var(--card) 82%,transparent)}
+.fa-facts span{font-size:12.5px;color:var(--muted)}.fa-facts b{font-size:16px}
+@media(max-width:560px){.fa-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fa-kinds button{flex:1;min-width:calc(33% - 10px)}}
+@media(prefers-reduced-motion:reduce){.fa-kinds button,.fa-grid .fa-card,.fa-pic img{transition:none}}
+#fa-q,#fa-at{min-width:0;max-width:100%}
+@media(max-width:560px){#fa-q,#fa-at{flex:1 1 100%;width:100%}}

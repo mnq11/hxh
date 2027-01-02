@@ -92,6 +92,7 @@ window.HXH_CHARPAGE = function(e){
   head.querySelectorAll('.cp-stats button').forEach(b=>b.addEventListener('click',()=>jump(b.dataset.to)));
   paint(root, e); tilt(root);
   if(window.HXH_CHARSECTIONS) window.HXH_CHARSECTIONS(root, e);
+  if(window.HXH_RELHUB) window.HXH_RELHUB(root, e);
   // حساب الظهور يمر على كل الفصول مرة واحدة، فيؤجَّل حتى تظهر الصفحة
   setTimeout(()=>journey(root, e), 60);
 };

@@ -302,6 +302,7 @@ function route(){
     if(!r) return home();
     { const X=window.EXTRA||{}; if(X[r]){ skSoon(); Promise.resolve(X[r](a,b)).catch(err=>{ console.error(err); failBox('تعذّر عرض الصفحة', err&&err.message||'خطأ غير متوقع', retry); }); return; } }
     if(r==='e') return entity(a);
+    if(r==='fauna' && window.HXH_FAUNA) return HXH_FAUNA.list();
     if(TYPE_ROUTE_REV[r]) return listView(TYPE_ROUTE_REV[r]);
     if(r==='world') return worldView();
     if(r==='graph') return (!a||a==='all') && window.HXH_ALLNET ? HXH_ALLNET.view(b) : a==='now' && window.HXH_SITUATION ? HXH_SITUATION.view(b) : a==='timeline' && window.HXH_TIMELINE ? HXH_TIMELINE.view(b) : a==='zoldyck' && window.HXH_ZOLDYCK ? HXH_ZOLDYCK.view(b) : graphView(a);
@@ -678,6 +679,8 @@ function entity(id){
   </div>`);
   spyToc();
   if(isChar && window.HXH_CHARPAGE) window.HXH_CHARPAGE(e);
+  if(e.ty==='group' && window.HXH_GROUPHUB) window.HXH_GROUPHUB(document.querySelector('main'), e);
+  if(e.ty==='fauna' && window.HXH_FAUNA) window.HXH_FAUNA.page(e);
   if(isChar && window.HXH_NENPROF){
     const y0 = window.scrollY;
     window.HXH_NENPROF(e).then(h=>{ const n=document.getElementById('nenprof'); if(!n||!n.isConnected||$app.querySelector('h1')?.textContent!==title(e)) return;
@@ -862,6 +865,14 @@ function graphView(id){
   const go = ()=>{ const v=document.getElementById('gq').value.trim(); const hit = E[v]?v:(searchHits(v,1)[0]||{}).id; if(hit) location.hash='#/graph/'+enc(hit); };
   document.getElementById('gb').onclick=go; document.getElementById('gq').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
   drawGraph(id);
+  // للشخصية: مركز العلاقات أولاً، ثم الشبكة الحرة (بالمنظمات والأماكن) تحته
+  if(E[id].ty==='character' && window.HXH_RELHUB){
+    const legend = document.querySelector('main .legend'), head = document.createElement('h2');
+    head.className='rh-title'; head.textContent='الشبكة الحرة: المنظمات والأماكن أيضاً'; legend.before(head);
+    const sec = document.createElement('section'); sec.className='esec'; sec.id='rel'; sec.innerHTML=`<h2><span>علاقات ${esc(title(E[id]))}</span><small class="cnt"></small></h2>`; head.before(sec);
+    window.HXH_RELHUB(sec.parentElement, E[id]);
+    setTimeout(()=>{ if(sec.isConnected && !sec.querySelector('.rh')){ sec.remove(); head.remove(); } }, 600);
+  }
 }
 function drawGraph(center){
   const box = document.getElementById('graphbox'); const W = box.clientWidth||900, H = box.clientHeight||620;

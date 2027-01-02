@@ -117,11 +117,11 @@ function related(root){
   grid.querySelectorAll('a').forEach(a=>{ const id=idOf(a); if(!id) return; const t = el('span','cs-txt'); t.append(...a.childNodes); a.insertAdjacentHTML('afterbegin', face(id)); a.append(t); });
 }
 
-window.HXH_CHARSECTIONS = function(root, e){
+window.HXH_CHARSECTIONS = Object.assign(function(root, e){
   [data, kin, rel, related].forEach(f=>{ try{ f(root, e); }catch(err){ console.error(err); } });
   // ملف النن يصل لاحقاً (lore.js يحمّل بياناته)
   const slot = root.querySelector('#nenprof'); if(!slot) return;
   const run = ()=>{ if(!slot.querySelector('.nenprof')) return false; try{ nen(root, e); }catch(err){ console.error(err); } return true; };
   if(!run()){ const mo = new MutationObserver(()=>{ if(run()) mo.disconnect(); }); mo.observe(slot, {childList:true}); }
-};
+}, {data});
 })();
