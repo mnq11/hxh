@@ -68,3 +68,14 @@
 .mp-3d{margin:0 0 14px}.mp-3d .btn{display:inline-block}
 .w3-v{touch-action:none}.w3-v>canvas{position:absolute;inset:0;display:block}.w3-v .mp-l{z-index:1}.w3-wait{direction:rtl;padding:24px;color:#fff}
 .w3 select{width:100%;min-height:44px;padding:6px 12px;border:2px solid #4a4468;border-radius:var(--r);background:#0d0b13;color:#fff;font:500 16px var(--f-ui)}
+.mp-3d .btn{margin:0 0 6px}
+.a1-view{position:relative;height:clamp(360px,72vh,760px);border:2px solid #4a4468;border-radius:var(--r);overflow:hidden;background:#0d0b13;touch-action:none;margin:0 0 14px}.a1-view>canvas{position:absolute;inset:0;display:block}.a1-view:fullscreen{height:100%;border:0;border-radius:0}
+.a1-l{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;direction:ltr}.a1-l span{position:absolute;left:0;top:0;white-space:nowrap;direction:rtl;color:#fff;font:700 14px var(--f-ui);text-shadow:0 0 4px #000,0 1px 3px #000}
+.a1-ctl{position:absolute;inset-inline-start:10px;bottom:10px;z-index:2;display:flex;gap:6px}.a1-ctl button{min-width:44px;min-height:44px;padding:0 12px;border:2px solid #4a4468;border-radius:var(--r);background:rgba(13,11,19,.85);color:#fff;font:700 16px var(--f-ui);cursor:pointer}.a1-ctl button[aria-pressed="true"]{background:#f2c94c;color:#17131f}
+.a1-ride{inset-inline:10px}.a1-ride input{flex:1;min-width:0;accent-color:#f2c94c}.a1-hud{position:absolute;inset-inline:10px;top:10px;z-index:2;display:flex;justify-content:space-between;gap:10px;pointer-events:none;color:#fff;font:700 14px var(--f-ui);text-shadow:0 0 4px #000,0 1px 3px #000}.a1-hud span{font-size:24px;white-space:nowrap;color:#f2c94c}.a1-ctl[hidden],.a1-hud[hidden],.a1-ctl button[hidden]{display:none}.a1-l span.a1-site{font-size:13px;color:#ffe9a8}.a1-l span.a1-leg{font-size:12px;font-weight:600}.a1-flash{position:absolute;inset:0;background:#f4f8f8;opacity:0;pointer-events:none;z-index:1}.a1-wait{direction:rtl;padding:24px;color:#fff}.a1-info{max-width:70ch}.a1-nav{display:flex;flex-wrap:wrap;gap:8px}
+
+/* فهرس أماكن الحلقات */
+.ep-ix ol{list-style:none;counter-reset:ep;margin:0 0 10px;padding:0}.ep-ix li{counter-increment:ep;position:relative;padding-inline-start:52px;padding-bottom:18px}
+.ep-ix li::before{content:counter(ep);position:absolute;inset-inline-start:0;top:0;width:34px;height:34px;border:2px solid var(--line);border-radius:50%;background:var(--card);color:var(--txt);display:grid;place-items:center;font-weight:700}
+.ep-ix li:not(:last-child)::after{content:'';position:absolute;inset-inline-start:16px;top:36px;bottom:2px;border-inline-start:2px dashed var(--line)}
+.ep-ix li b{color:var(--txt);font-size:18px}.ep-ix .ep-at{margin-inline-start:10px;color:var(--muted);font-size:14px}.ep-ix li p{margin:4px 0 0}
