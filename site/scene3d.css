@@ -50,5 +50,6 @@
 .k3-rel>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0;flex:1}
 .k3-links .chip small,.k3-links .chip i{margin-inline-start:5px}.k3-links .chip small{color:var(--muted)}.k3-links .chip i{font:700 10px/1 sans-serif;font-style:normal;background:var(--accent);color:#16131f;padding:2px 4px;border-radius:4px}
 .k3-links [aria-current]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,var(--card))}
+.k3-fact{width:100%;margin:0 0 4px;line-height:1.8}.k3-fact a{white-space:nowrap}
 .k3-route{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin:0 0 6px}.k3-route b{min-width:96px}.k3-route small{width:100%;color:var(--muted);line-height:1.7}
 @media(max-width:600px){.k3-rel{flex-direction:column;align-items:stretch;gap:4px}.k3-rel h3{width:auto}.k3-rel>div{flex:none}}
