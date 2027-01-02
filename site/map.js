@@ -13,7 +13,7 @@ const PLACES=()=>Object.values(X().E).filter(e=>e.ty==='location').map(e=>e.id);
 const readShield=()=>{ try{ const v=JSON.parse(localStorage.getItem('hxh_shield')); return Number.isInteger(v)&&v>=0&&v<7?v:-1; }catch(_){ return -1; } };
 let shield=-1, open=false; const arcOf=c=>{ const e=E('Chapter '+c); return e?X().ARC_ORDER.indexOf(e.arc):-1; };
 const field=(e,k)=>(e&&e.f&&e.f[k])||{t:'',l:[]}, debut=e=>{ const m=/Chapter (\d+)/.exec(field(e,'manga debut').t||''); return m?+m[1]:0; }, FAR={'@human':342,'@edge':342,'@port':343,'@test':287,'@tree':337};
-const late=id=>{ if(shield<0||open) return false; const c=FAR[id]||(E(id)?debut(E(id)):0); return c>0&&arcOf(c)>shield; };
+const late=id=>{ if(shield<0||open) return false; const c=FAR[id]||(P[id]&&P[id][5]==='x'?338:E(id)?debut(E(id)):0); return c>0&&arcOf(c)>shield; };
 
 /* ── سواحل متعرجة ثابتة: إزاحة منتصف الضلع ببذرة من طرفيه، فيتطابق الضلع المشترك بين دولتين ── */
 const rnd=s=>{ let h=2166136261; for(let i=0;i<s.length;i++) h=Math.imul(h^s.charCodeAt(i),16777619); return ()=>{ h=Math.imul(h^(h>>>15),2246822507); h=Math.imul(h^(h>>>13),3266489909); return ((h^=h>>>16)>>>0)/4294967296; }; };
@@ -130,6 +130,7 @@ function index(){ const inR=new Set(), tree=id=>[id,...PLACES().filter(k=>P[k]&&
   const html=rows.map(([t,L])=>{ const v=L.filter(id=>!late(id)); hid+=L.length-v.length; return v.length?`<section><h3>${t} <small>${v.length}</small></h3><div class="mp-ix">${v.map(id=>`<button type="button" data-go="${esc(id)}"><span class="mp-th">${X().thumb(E(id),'mp-ti')}</span><span><b>${esc(full(id))}</b><small>${E(id).ar&&E(id).ar.r?esc(E(id).ar.r):''}</small></span></button>`).join('')}</div></section>`:''; }).join(''); return {html,hid}; }
 function view(id){ shield=readShield(); open=false; stop(); trip=null; sel=''; D.title='خريطة العالم — مرجع هنتر × هنتر'; const n=PLACES().length, ix=index();
   X().page(`<div class="crumbs"><a href="#/">الرئيسية</a> › الأماكن</div><div class="ng-top"><h1>خريطة العالم</h1><p class="lead">${n} مكاناً على خريطة واحدة. ${late('Dark Continent')?'قرّب من القارات':'قرّب من القارة المظلمة'} حتى شوارع يورك نيو، واضغط أي مكان لتعرفه، أو اتبع رحلة من رحلات القصة.</p></div>
+  <p class="mp-3d"><a class="btn primary" href="#/places/3d">العالم كله ثلاثي الأبعاد</a></p>
   ${window.HXH_SCENE3D?window.HXH_SCENE3D.gallery():''}
   <div class="mp"><div class="mp-top"><div class="mp-f"><input type="search" id="mp-q" placeholder="ابحث عن مكان" aria-label="ابحث عن مكان" autocomplete="off"><div class="mp-res" hidden></div></div><div class="ng-seg mp-lv" role="group" aria-label="انتقل إلى">${M.LEVELS.map(l=>`<button type="button" data-k="${l.k}" aria-pressed="false"${l.s&&late(l.s)?' disabled title="بعد الأرك الذي حددته في درع الحرق"':''}>${l.t}</button>`).join('')}</div></div>
    <div class="mp-v" tabindex="0" role="application" aria-label="خريطة العالم. الأسهم للتحريك، و + و - للتقريب والإبعاد"><canvas aria-hidden="true"></canvas><div class="mp-l"></div><div class="mp-who" hidden></div><div class="mp-z"><button type="button" data-z="1" aria-label="قرّب">+</button><button type="button" data-z="-1" aria-label="أبعد">−</button><button type="button" data-full aria-pressed="false" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><p class="mp-h" hidden></p><aside class="mp-p" hidden aria-label="المكان المختار"></aside></div>
@@ -176,6 +177,10 @@ function viewOpen(s){ const y=scrollY; view(''); open=true; const o=index(); $('
 
 /* زر «على الخريطة» في صفحة المكان */
 D.addEventListener('hxh:render',()=>{ const m=location.hash.match(/^#\/e\/([^?]+)/); if(!m) return; let id; try{ id=decodeURIComponent(m[1]); }catch(_){ return; } const e=E(id); if(!e||e.ty!=='location'||!P[id]||D.querySelector('.mp-on')) return; const h=D.querySelector('main .ehead'); if(h) h.insertAdjacentHTML('beforeend',`<p class="mp-on"><a class="btn" href="#/places/${encodeURIComponent(id)}">على الخريطة</a></p>`); });
-window.HXH_WORLDMAP={shield(){ const s=readShield(); if(s===shield||!R||!R.isConnected) return; const y=scrollY; view(''); scrollTo(0,y); },_:()=>({V,W,H,MK,trip,step,sel,level})};
-window.EXTRA=window.EXTRA||{}; window.EXTRA.places=async id=>window.HXH_SCENE3D && window.HXH_SCENE3D.isKey(id) ? window.HXH_SCENE3D.view(id) : view(id);
+/* العالم المجسّم (#/places/3d): يُحمَّل مع three.js عند أول فتح */
+const script=(src,have)=>have()?Promise.resolve():new Promise((ok,no)=>{ const s=D.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>{ s.remove(); no(new Error(src)); }; D.head.appendChild(s); });
+const view3d=()=>Promise.all([script('vendor/three.min.js',()=>window.THREE),script('world3d.js',()=>window.HXH_WORLD3D)]).then(()=>{ if(location.hash.startsWith('#/places/3d')) window.HXH_WORLD3D.view(); });
+const lib={geo,full,short,KIND,NOTE,prec,minOf:id=>minOf({id,t:P[id][5]}),late:id=>{ shield=readShield(); open=false; return late(id); }};
+window.HXH_WORLDMAP={lib,shield(){ if(D.querySelector('.w3')) return window.HXH_WORLD3D.shield(); const s=readShield(); if(s===shield||!R||!R.isConnected) return; const y=scrollY; view(''); scrollTo(0,y); },_:()=>({V,W,H,MK,trip,step,sel,level})};
+window.EXTRA=window.EXTRA||{}; window.EXTRA.places=async id=>id==='3d' ? view3d() : window.HXH_SCENE3D && window.HXH_SCENE3D.isKey(id) ? window.HXH_SCENE3D.view(id) : view(id);
 })();

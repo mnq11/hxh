@@ -77,7 +77,8 @@ const P={
  /* نقاط يحتاجها السرد وليست صفحات أماكن */
  '@human':[750,425,99999,96,1,'w','Lake Mobius'],'@port':[991,334,1300,45,1,'t','Kakin Empire'],'@test':[...mi(190,82),195,22,2,'n','Republic of East Gorteau'],'@edge':[1980,520,9000,40,2,'w','Lake Mobius']};
 /* أماكن لا يحدد المصدر موقعها: تُعرض في إطار مستقل */
-const LOST=['Whale Island','Meteor City','Swardani City','Lukso Province','Nancha City',"Nostrade's Mansion",'Parasta','Sengi Guild','Yul','Lubo','Egypersia','Kotoritana Republic','Lapet Republic','Nebaska','Lurka Ruins','Congo Gold Vein','Varvard','Miwal University','Fānlīn Medical College'];
+/* نانتشا غرب لوكسو (ست ساعات بالسيارة): في صف واحد وهي على اليسار */
+const LOST=['Whale Island','Meteor City','Nancha City','Lukso Province','Swardani City',"Nostrade's Mansion",'Parasta','Sengi Guild','Yul','Lubo','Egypersia','Kotoritana Republic','Lapet Republic','Nebaska','Lurka Ruins','Congo Gold Vein','Varvard','Miwal University','Fānlīn Medical College'];
 const INSET=[-368,0,392,776]; LOST.forEach((id,i)=>{ P[id]=[INSET[0]+(i%2?292:100),INSET[1]+90+(i>>1)*70,2300,i<3?83:30-i,0,/Island/.test(id)?'i':/Ruins|Vein|Province/.test(id)?'n':/Mansion|Guild|University|Varvard|College/.test(id)?'b':/Republic|Egyp|Lubo|Yul/.test(id)?'c0':'t','']; });
 const near=(id,p,dx,dy,s,pr,k)=>{ P[id]=[P[p][0]+dx,P[p][1]+dy,s,pr,0,k,p]; };
 near('Snakebeech Forest','Whale Island',4,7,70,20,'n'); near('Kirimori Valley','Meteor City',-10,7,90,20,'n'); near('Uga Forest','Meteor City',0,10,90,21,'n'); near("Zazan's Palace",'Meteor City',11,6,90,22,'b'); near('Parasta Airport','Parasta',4,6,70,20,'b'); near('Yul National Treasury','Yul',4,6,70,20,'b');
